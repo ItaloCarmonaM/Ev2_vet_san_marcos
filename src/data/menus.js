@@ -9,17 +9,20 @@ export const ENLACES_POR_ROL = {
     { texto: "Servicios", ruta: "/servicios" },
     { texto: "Solicitar cita", ruta: "/solicitar-cita" },
     { texto: "Mis citas", ruta: "/mis-citas" },
+    { texto: "Mi perfil", ruta: "/mi-perfil" },
   ],
   recepcionista: [
     { texto: "Inicio", ruta: "/" },
     { texto: "Servicios", ruta: "/servicios" },
     { texto: "Citas", ruta: "/admin/citas" },
+    { texto: "Mi perfil", ruta: "/mi-perfil" },
   ],
   administrador: [
     { texto: "Inicio", ruta: "/" },
     { texto: "Servicios", ruta: "/admin/servicios" },
     { texto: "Citas", ruta: "/admin/citas" },
     { texto: "Usuarios", ruta: "/admin/usuarios" },
+    { texto: "Mi perfil", ruta: "/mi-perfil" },
   ],
 };
 

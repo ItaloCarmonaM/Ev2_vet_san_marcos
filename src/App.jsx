@@ -20,10 +20,12 @@ import FichaPaciente from "./pages/FichaPaciente";
 import AdminServicios from "./pages/AdminServicios";
 import AdminCitas from "./pages/AdminCitas";
 import AdminUsuarios from "./pages/AdminUsuarios";
+import MiPerfil from "./pages/MiPerfil";
 
 const DUENIO = ["dueno_mascota"];
 const PERSONAL = ["administrador", "recepcionista"];
 const ADMIN = ["administrador"];
+const TODOS = ["administrador", "recepcionista", "dueno_mascota"];
 
 function protegida(roles, pagina) {
   return <RutaProtegida roles={roles}>{pagina}</RutaProtegida>;
@@ -45,6 +47,9 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/registro" element={<Registro />} />
                 <Route path="/sin-permiso" element={<SinPermiso />} />
+
+                {/* Cualquier usuario con sesión */}
+                <Route path="/mi-perfil" element={protegida(TODOS, <MiPerfil />)} />
 
                 {/* Dueño de mascota */}
                 <Route path="/solicitar-cita" element={protegida(DUENIO, <SolicitarCita />)} />

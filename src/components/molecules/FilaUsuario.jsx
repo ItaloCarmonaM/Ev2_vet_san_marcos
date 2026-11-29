@@ -37,16 +37,22 @@ function FilaUsuario(props) {
         <EtiquetaActivo activo={u.activo} />
       </td>
       <td>
-        {props.esPropio ? (
-          <span className="text-muted">—</span>
-        ) : (
+        <div className="d-flex gap-2">
           <Boton
-            texto={u.activo ? "Desactivar" : "Reactivar"}
-            variante={u.activo ? "outline-danger" : "outline-primary"}
+            texto="Editar"
+            variante="outline-secondary"
             className="btn-sm"
-            onClick={() => props.onAlternarEstado(u)}
+            onClick={() => props.onEditar(u)}
           />
-        )}
+          {!props.esPropio && (
+            <Boton
+              texto={u.activo ? "Desactivar" : "Reactivar"}
+              variante={u.activo ? "outline-danger" : "outline-primary"}
+              className="btn-sm"
+              onClick={() => props.onAlternarEstado(u)}
+            />
+          )}
+        </div>
       </td>
     </tr>
   );

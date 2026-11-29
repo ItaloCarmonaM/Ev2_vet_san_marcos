@@ -19,3 +19,9 @@ export async function cambiarEstadoUsuario(id, activo) {
   const respuesta = await api.patch(`/usuarios/${id}/estado`, { activo });
   return respuesta.data;
 }
+
+
+export async function actualizarUsuario(id, dto) {
+  const respuesta = await api.patch(`/usuarios/${id}`, dto);
+  return respuesta.data;
+}

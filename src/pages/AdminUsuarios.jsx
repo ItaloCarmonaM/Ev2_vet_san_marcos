@@ -10,8 +10,10 @@ import {
   crearUsuario,
   cambiarRolUsuario,
   cambiarEstadoUsuario,
+  actualizarUsuario,
 } from "../services/usuarioService";
-import { crearUsuarioRequestDto } from "../dto/UsuarioDto";
+import FormularioEditarUsuario from "../components/organisms/FormularioEditarUsuario";
+import { crearUsuarioRequestDto, editarUsuarioRequestDto } from "../dto/UsuarioDto";
 import { obtenerMensajeError } from "../services/errores";
 
 export default function AdminUsuarios() {
@@ -22,6 +24,7 @@ export default function AdminUsuarios() {
   const [exito, setExito] = useState("");
   const [errorAccion, setErrorAccion] = useState("");
   const [guardando, setGuardando] = useState(false);
+  const [editando, setEditando] = useState(null);
 
   useEffect(() => {
     let activo = true;
@@ -68,6 +71,19 @@ export default function AdminUsuarios() {
     return Boolean(creado);
   }
 
+  async function editar(formulario) {
+    setGuardando(true);
+    const actualizado = await ejecutar(
+      () => actualizarUsuario(editando.id, editarUsuarioRequestDto(formulario)),
+      "Usuario actualizado."
+    );
+    setGuardando(false);
+    if (actualizado) {
+      reemplazar(actualizado);
+      setEditando(null);
+    }
+  }
+
   async function cambiarRol(id, rol) {
     if (!rol) return;
     const actualizado = await ejecutar(() => cambiarRolUsuario(id, rol), "Rol actualizado.");
@@ -87,10 +103,23 @@ export default function AdminUsuarios() {
       {exito && <Alerta variante="success" texto={exito} />}
       {errorAccion && <Alerta texto={errorAccion} />}
 
-      <section className="mb-5">
-        <h2 className="h4 fw-bold mb-3">Nuevo usuario</h2>
-        <FormularioUsuario onGuardar={crear} guardando={guardando} />
-      </section>
+      {editando ? (
+        <section className="mb-5">
+          <h2 className="h4 fw-bold mb-3">Editar usuario</h2>
+          <FormularioEditarUsuario
+            key={editando.id}
+            usuario={editando}
+            onGuardar={editar}
+            onCancelar={() => setEditando(null)}
+            guardando={guardando}
+          />
+        </section>
+      ) : (
+        <section className="mb-5">
+          <h2 className="h4 fw-bold mb-3">Nuevo usuario</h2>
+          <FormularioUsuario onGuardar={crear} guardando={guardando} />
+        </section>
+      )}
 
       <section>
         <h2 className="h4 fw-bold mb-3">Usuarios registrados</h2>
@@ -104,6 +133,7 @@ export default function AdminUsuarios() {
             idActual={yo?.id}
             onCambiarRol={cambiarRol}
             onAlternarEstado={alternarEstado}
+            onEditar={(u) => { setExito(""); setErrorAccion(""); setEditando(u); }}
           />
         )}
       </section>

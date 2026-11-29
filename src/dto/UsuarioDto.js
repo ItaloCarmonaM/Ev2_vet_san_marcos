@@ -6,3 +6,10 @@ export function crearUsuarioRequestDto(formulario) {
     rol: formulario.rol,
   };
 }
+
+export function editarUsuarioRequestDto(formulario) {
+  return {
+    nombre: formulario.nombre.trim(),
+    email: formulario.email.trim().toLowerCase(),
+  };
+}

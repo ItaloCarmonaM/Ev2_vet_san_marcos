@@ -14,3 +14,9 @@ export async function obtenerPerfil() {
   const respuesta = await api.get("/auth/me");
   return respuesta.data.usuario;
 }
+
+
+export async function actualizarMiPerfil(dto) {
+  const respuesta = await api.patch("/auth/me", dto);
+  return respuesta.data.usuario;
+}

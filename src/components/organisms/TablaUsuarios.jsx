@@ -28,6 +28,7 @@ function TablaUsuarios(props) {
                 esPropio={u.id === props.idActual}
                 onCambiarRol={props.onCambiarRol}
                 onAlternarEstado={props.onAlternarEstado}
+                onEditar={props.onEditar}
               />
             ))}
           </tbody>

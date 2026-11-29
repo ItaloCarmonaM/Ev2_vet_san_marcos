@@ -43,6 +43,11 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Actualiza el usuario en memoria (por ejemplo tras editar su perfil)
+  function actualizarSesion(perfil) {
+    setUsuario(perfil);
+  }
+
   function cerrarSesion() {
     borrarToken();
     setUsuario(null);
@@ -50,7 +55,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ usuario, cargando, sesionVencida, iniciarSesion, cerrarSesion }}>
+    <AuthContext.Provider value={{ usuario, cargando, sesionVencida, iniciarSesion, cerrarSesion, actualizarSesion }}>
       {children}
     </AuthContext.Provider>
   );
