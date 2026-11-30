@@ -51,6 +51,29 @@ Permite el registro e inicio de sesión mediante JWT, reserva de horas con valid
 - **Administrar servicios** (`/admin/servicios`): CRUD completo conectado a `/servicios` con código correlativo generado en backend (`SRV-XXX`), validaciones y confirmación antes de eliminar.
 - **Administrar usuarios** (`/admin/usuarios`): creación de usuarios, listado desde `/usuarios`, edición de nombre y correo (botón *Editar* en cada fila), cambio de rol y activación/desactivación de cuentas.
 
+## Diagrama entidad-relación
+
+<img width="777" height="1079" alt="er drawio" src="https://github.com/user-attachments/assets/5bf5893a-b8ad-4cb7-b054-75b62e0fea72" />
+
+### Relaciones y restricciones
+- Un usuario (dueño) tiene muchas mascotas; una mascota pertenece a un solo dueño.
+- Una mascota tiene muchas citas; un servicio aparece en muchas citas.
+- `email` y `codigo` son únicos, y no se pueden duplicar.
+- Los precios deben ser mayores a 0.
+- Las claves foráneas usan `ON DELETE RESTRICT`: no se puede eliminar un servicio, una mascota o un usuario que tenga citas asociadas.
+- Un usuario no se borra, se desactiva (`activo = false`).
+- Las contraseñas se guardan solo como hash bcrypt.
+
+## Diagrama de secuencia
+
+### 1. Inicio de sesión
+
+<img width="886" height="688" alt="secu1 drawio" src="https://github.com/user-attachments/assets/590da85f-30c9-4843-9b06-47bc898b209d" />
+
+### 2. Solicitud a una ruta protegida
+
+<img width="934" height="843" alt="secu2 drawio" src="https://github.com/user-attachments/assets/d164e289-5f53-4863-9409-4e79c1510aa0" />
+
 ## Arquitectura e integración con Backend
 - **Atomic Design**: componentes organizados en `atoms`, `molecules`, `organisms`, `templates` y `pages`.
 - **Capa de servicios (`src/services`)**: comunicación con la API REST mediante Axios (`api.js`, `authService.js`, `servicioService.js`, `citaService.js`, `usuarioService.js` y `errores.js`).
