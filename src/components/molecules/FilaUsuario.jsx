@@ -39,6 +39,12 @@ function FilaUsuario(props) {
       <td>
         <div className="d-flex gap-2">
           <Boton
+            texto="Ver citas"
+            variante="outline-info"
+            className="btn-sm"
+            onClick={() => props.onVerCitas(u)}
+          />
+          <Boton
             texto="Editar"
             variante="outline-secondary"
             className="btn-sm"

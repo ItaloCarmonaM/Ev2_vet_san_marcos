@@ -25,3 +25,9 @@ export async function actualizarUsuario(id, dto) {
   const respuesta = await api.patch(`/usuarios/${id}`, dto);
   return respuesta.data;
 }
+
+
+export async function obtenerCitasUsuario(id) {
+  const respuesta = await api.get(`/usuarios/${id}/citas`);
+  return respuesta.data;
+}

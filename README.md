@@ -1,3 +1,7 @@
+ok hagamos el readme del backend entonces..
+
+actualmente está así:
+
 # Veterinaria San Marcos
 
 Proyecto del **Grupo 2**: plataforma web para la gestión integral de una clínica veterinaria, con frontend desarrollado en React e integrado con una API RESTful desplegada en AWS EC2.

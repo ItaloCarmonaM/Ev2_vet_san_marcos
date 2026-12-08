@@ -10,9 +10,9 @@ import { obtenerMensajeError } from "../services/errores";
 
 export const CitasContext = createContext(null);
 
-export function CitasProvider({ children }) {
+export function CitasProvider({ children, iniciales }) {
   const { usuario } = useAuth();
-  const [citas, setCitas] = useState([]);
+  const [citas, setCitas] = useState(Array.isArray(iniciales) ? iniciales : []);
   const [ocupadas, setOcupadas] = useState([]);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
@@ -40,8 +40,9 @@ export function CitasProvider({ children }) {
   }, [usuario]);
 
   useEffect(() => {
+    if (Array.isArray(iniciales)) return;
     recargarCitas();
-  }, [recargarCitas]);
+  }, [iniciales, recargarCitas]);
 
   async function agregarCita(dto) {
     const nueva = await crearCita(dto);

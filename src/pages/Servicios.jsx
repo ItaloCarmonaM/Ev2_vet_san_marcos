@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Container, Row, Col } from "react-bootstrap";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTituloPagina } from "../hooks/useTituloPagina";
@@ -7,22 +7,31 @@ import PlantillaPublica from "../components/templates/PlantillaPublica";
 import BuscadorServicios from "../components/molecules/BuscadorServicios";
 import CampoFormulario from "../components/molecules/CampoFormulario";
 import ListaServicios from "../components/organisms/ListaServicios";
-import { CATEGORIAS } from "../data/servicios";
+import { listarCategorias } from "../services/categoriaService";
 import { useServicios } from "../hooks/useServicios";
-
-const OPCIONES_CATEGORIA = CATEGORIAS.map((c) => ({ valor: c, texto: c }));
 
 function Servicios() {
   useTituloPagina("Servicios");
   const navigate = useNavigate();
   const { servicios } = useServicios();
+  const [categorias, setCategorias] = useState([]);
   const [busqueda, setBusqueda] = useState("");
   const [params] = useSearchParams();
-  const categoriaUrl = params.get("categoria");
-  const [categoria, setCategoria] = useState(
-    CATEGORIAS.includes(categoriaUrl) ? categoriaUrl : ""
-  );
+  const [categoria, setCategoria] = useState(params.get("categoria") || "");
 
+  useEffect(() => {
+    let activo = true;
+    listarCategorias()
+      .then((lista) => {
+        if (activo) setCategorias(Array.isArray(lista) ? lista : []);
+      })
+      .catch(() => {});
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  const opcionesCategoria = categorias.map((c) => ({ valor: c.nombre, texto: c.nombre }));
   const texto = normalizarTexto(busqueda.trim());
 
   const serviciosFiltrados = servicios.filter((s) => {
@@ -60,7 +69,7 @@ function Servicios() {
                 id="filtroCategoria"
                 name="categoria"
                 tipo="select"
-                opciones={OPCIONES_CATEGORIA}
+                opciones={opcionesCategoria}
                 placeholder="Todas las categorías"
                 valor={categoria}
                 onChange={(e) => setCategoria(e.target.value)}
