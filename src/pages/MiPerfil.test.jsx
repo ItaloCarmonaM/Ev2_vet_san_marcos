@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import MiPerfil from './MiPerfil';
 import { renderEnRuta } from '../testUtils/renderEnRuta';
 import * as authService from '../services/authService';
+import * as servicioService from '../services/servicioService';
+import * as citaService from '../services/citaService';
 
 vi.mock('../services/authService', () => ({
   login: vi.fn(),
@@ -12,12 +14,26 @@ vi.mock('../services/authService', () => ({
   actualizarMiPerfil: vi.fn(),
 }));
 
+vi.mock('../services/servicioService', () => ({
+  listarServicios: vi.fn(),
+  crearServicio: vi.fn(),
+  actualizarServicio: vi.fn(),
+  eliminarServicio: vi.fn(),
+}));
+
+vi.mock('../services/citaService', () => ({
+  listarCitas: vi.fn(),
+  crearCita: vi.fn(),
+  cambiarEstadoCita: vi.fn(),
+  listarOcupadas: vi.fn(),
+}));
+
 const perfil = { id: 1, nombre: 'Camilo Peña', email: 'camilo@correo.cl', rol: 'dueno_mascota' };
 
 async function abrir() {
-  sessionStorage.setItem('vet_token', 'token-falso'); // el AuthProvider carga el perfil con este token
+  sessionStorage.setItem('vet_token', 'token-falso');
   authService.obtenerPerfil.mockResolvedValue(perfil);
-  renderEnRuta(<MiPerfil />, { ruta: '/mi-perfil', path: '/mi-perfil' });
+  renderEnRuta(<MiPerfil />, { ruta: '/mi-perfil', path: '/mi-perfil', servicios: [], citas: [] });
   await screen.findByLabelText(/nombre completo/i);
 }
 
@@ -25,6 +41,9 @@ describe('Página Mi perfil', () => {
   beforeEach(() => {
     sessionStorage.clear();
     vi.resetAllMocks();
+    servicioService.listarServicios.mockResolvedValue([]);
+    citaService.listarCitas.mockResolvedValue([]);
+    citaService.listarOcupadas.mockResolvedValue([]);
   });
 
   it('muestra los datos actuales del usuario', async () => {

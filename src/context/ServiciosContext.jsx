@@ -9,9 +9,9 @@ import { obtenerMensajeError } from "../services/errores";
 
 export const ServiciosContext = createContext(null);
 
-export function ServiciosProvider({ children }) {
-  const [servicios, setServicios] = useState([]);
-  const [cargando, setCargando] = useState(true);
+export function ServiciosProvider({ children, iniciales }) {
+  const [servicios, setServicios] = useState(Array.isArray(iniciales) ? iniciales : []);
+  const [cargando, setCargando] = useState(!Array.isArray(iniciales));
   const [error, setError] = useState("");
 
   const recargarServicios = useCallback(async () => {
@@ -28,8 +28,9 @@ export function ServiciosProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    if (Array.isArray(iniciales)) return;
     recargarServicios();
-  }, [recargarServicios]);
+  }, [iniciales, recargarServicios]);
 
   async function agregarServicio(datos) {
     const creado = await crearServicio(datos);
