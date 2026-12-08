@@ -1,225 +1,265 @@
-# Backend — Veterinaria San Marcos
+ok hagamos el readme del backend entonces..
 
-API RESTful del **Grupo 2** para la gestión integral de la clínica **Veterinaria San Marcos**, desarrollada en Node.js con Express, conectada a PostgreSQL en AWS RDS y desplegada en AWS EC2.
+actualmente está así:
+
+# Veterinaria San Marcos
+
+Proyecto del **Grupo 2**: plataforma web para la gestión integral de una clínica veterinaria, con frontend desarrollado en React e integrado con una API RESTful desplegada en AWS EC2.
 
 ## Enlaces del proyecto y despliegue
-- **Repositorio Backend:** https://github.com/Matiasytorres/backend_vet_san_marcos
 - **Repositorio Frontend:** https://github.com/ItaloCarmonaM/Ev2_vet_san_marcos
+- **Repositorio Backend:** https://github.com/Matiasytorres/backend_vet_san_marcos
+- **Documentación API (Swagger):** http://3.229.45.167:3000/api/docs/
+- **Aplicación Frontend (AWS EC2):** http://54.81.168.243:5173
 - **API Base URL (AWS EC2):** `http://3.229.45.167:3000/api/v1`
-- **Health Check:** `http://3.229.45.167:3000/api/v1/health`
-- **Documentación Interactiva (Swagger):** http://3.229.45.167:3000/api/docs/
-- **Aplicación Frontend (AWS EC2):** http://3.90.107.107:5173
 
 ## Integrantes
-- **Ítalo Carmona** (`it.carmona@duocuc.cl`) — GitHub: `ItaloCarmonaM`
-- **Camilo Peña** (`ca.penag@duocuc.cl`) — GitHub: `lokiinsano` / `archivohtml`
-- **Matías Yañez** (`mat.yanezt@duocuc.cl`) — GitHub: `Matiasytorres`
+- Ítalo Carmona (it.carmona@duocuc.cl), cuenta de GitHub `ItaloCarmonaM`
+- Camilo Peña (ca.penag@duocuc.cl), cuentas de GitHub `lokiinsano` y `archivohtml`
+- Matías Yañez (mat.yanezt@duocuc.cl), cuenta de GitHub `Matiasytorres`
+
+## Caso Veterinaria San Marcos
+Sistema web para una clínica veterinaria de mascotas domésticas que atiende perros, gatos, conejos y aves.
+Permite el registro e inicio de sesión mediante JWT, reserva de horas con validación de disponibilidad en tiempo real, y gestión diferenciada por roles (`dueno_mascota`, `recepcionista` y `administrador`).
 
 ## Tecnologías
-- **Node.js + Express** (arquitectura por capas: rutas, controladores, modelos y middlewares)
-- **PostgreSQL** alojado en **AWS RDS** (`pg` con pool de conexiones)
-- **Autenticación y Seguridad:** JWT (`jsonwebtoken`), hash de contraseñas con `bcryptjs` y control de acceso basado en roles (`dueno_mascota`, `recepcionista`, `administrador`)
-- **Documentación API:** Swagger UI / OpenAPI 3.0
-- **Despliegue:** AWS EC2 (Ubuntu)
+- React 19 + Vite
+- Axios (cliente HTTP con interceptores JWT y manejo centralizado de errores)
+- React Bootstrap / Bootstrap 5
+- React Router DOM 7 (navegación y rutas protegidas por rol)
+- Leaflet + OpenStreetMap (mapa de ubicación)
+- Vitest + Testing Library + jsdom (pruebas) y cobertura con `@vitest/coverage-v8`
+- oxlint (análisis estático)
 
-## Diagrama Entidad-Relación
+## Funcionalidades implementadas
 
-```mermaid
-erDiagram
-    USUARIOS ||--o{ CITAS : solicita
-    USUARIOS ||--o{ ATENCIONES : registra
-    USUARIOS ||--o{ VACUNAS : posee
-    CATEGORIAS ||--o{ SERVICIOS : agrupa
-    SERVICIOS ||--o{ CITAS : incluye
-    CITAS ||--o| ATENCIONES : genera
+### Sitio público y cliente (`dueno_mascota`)
+- **Inicio** (`/`): presentación de la veterinaria, cifras, servicios destacados y mapa con la ubicación de la clínica (Leaflet, Rancagua).
+- **Servicios** (`/servicios`): catálogo conectado a la base de datos con búsqueda por texto (sin distinguir mayúsculas ni tildes) y filtro por categoría.
+- **Categorías** (`/categorias`) y **Detalle de servicio** (`/servicio/:codigo`).
+- **Solicitar cita** (`/solicitar-cita` y `/solicitar-cita/:codigo`): formulario conectado a `/citas` y `/citas/ocupadas` con validaciones de horario y bloqueo automático de bloques ya reservados.
+- **Cita confirmada** (`/cita-confirmada`): resumen con fecha, hora, precio y estado, considerando recargo por atención de urgencia fuera de horario.
+- **Mis citas** (`/mis-citas`): listado de citas propias del cliente autenticado.
+- **Mis vacunas** (`/mis-vacunas`): historial de vacunación de las mascotas con alertas según estado (*Al día*, *Próxima a vencer* dentro de 30 días y *Vencida*).
+- **Login** (`/login`) y **Registro** (`/registro`): autenticación contra `/auth/login` y `/auth/register` con persistencia de sesión mediante token JWT.
 
-    USUARIOS {
-        int id PK
-        varchar nombre
-        varchar email UK
-        varchar telefono
-        varchar password_hash
-        varchar rol
-        boolean activo
-        timestamp creado_en
-    }
+### Cuenta de usuario (todos los roles)
+- **Mi perfil** (`/mi-perfil`): cualquier usuario con sesión puede editar su nombre y correo (validados en el formulario). Al guardar se actualiza la sesión, por lo que el nombre del Navbar cambia al instante.
 
-    CATEGORIAS {
-        int id PK
-        varchar nombre UK
-        text descripcion
-        boolean activo
-    }
+### Vista de personal (`recepcionista` y `administrador`)
+- **Administrar citas** (`/admin/citas`): listado general de citas y cambio de estado (`Pendiente` → `Confirmada` → `Completada`, o `Cancelada`) con validación de conflicto horario (HTTP 409).
+- **Panel del veterinario** (`/veterinario`): agenda de citas pendientes y confirmadas desde hoy, y buscador de pacientes por nombre o dueño.
+- **Ficha del paciente** (`/veterinario/paciente/:id`): datos del paciente, historial de atenciones, tabla de vacunas con alertas y formulario para registrar nuevas atenciones.
 
-    SERVICIOS {
-        int id PK
-        varchar codigo UK
-        varchar nombre
-        int categoria_id FK
-        varchar especie
-        varchar duracion
-        int precio
-        text observaciones
-        boolean activo
-    }
+### Vista de administración (`administrador`)
+- **Administrar servicios** (`/admin/servicios`): CRUD completo conectado a `/servicios` con código correlativo generado en backend (`SRV-XXX`), validaciones y confirmación antes de eliminar.
+- **Administrar usuarios** (`/admin/usuarios`): creación de usuarios, listado desde `/usuarios`, edición de nombre y correo (botón *Editar* en cada fila), cambio de rol y activación/desactivación de cuentas.
 
-    CITAS {
-        int id PK
-        int usuario_id FK
-        varchar mascota_nombre
-        varchar especie
-        int servicio_id FK
-        date fecha
-        varchar hora
-        text motivo
-        varchar estado
-        int precio_final
-        text observaciones_recepcion
-        timestamp creado_en
-    }
+## Diagrama entidad-relación
 
-    ATENCIONES {
-        int id PK
-        int cita_id FK
-        int usuario_id FK
-        int veterinario_id FK
-        varchar mascota_nombre
-        text diagnostico
-        text tratamiento
-        text observaciones
-        timestamp fecha_atencion
-    }
+<img width="777" height="1079" alt="er drawio" src="https://github.com/user-attachments/assets/5bf5893a-b8ad-4cb7-b054-75b62e0fea72" />
 
-    VACUNAS {
-        int id PK
-        int usuario_id FK
-        varchar mascota_nombre
-        varchar nombre_vacuna
-        date fecha_aplicacion
-        date proxima_dosis
-        text observaciones
-    }
+### Relaciones y restricciones
+- Un usuario (dueño) tiene muchas mascotas; una mascota pertenece a un solo dueño.
+- Una mascota tiene muchas citas; un servicio aparece en muchas citas.
+- `email` y `codigo` son únicos, y no se pueden duplicar.
+- Los precios deben ser mayores a 0.
+- Las claves foráneas usan `ON DELETE RESTRICT`: no se puede eliminar un servicio, una mascota o un usuario que tenga citas asociadas.
+- Un usuario no se borra, se desactiva (`activo = false`).
+- Las contraseñas se guardan solo como hash bcrypt.
+
+## Diagrama de secuencia
+
+### 1. Inicio de sesión
+
+<img width="886" height="688" alt="secu1 drawio" src="https://github.com/user-attachments/assets/590da85f-30c9-4843-9b06-47bc898b209d" />
+
+### 2. Solicitud a una ruta protegida
+
+<img width="934" height="843" alt="secu2 drawio" src="https://github.com/user-attachments/assets/d164e289-5f53-4863-9409-4e79c1510aa0" />
+
+## Arquitectura e integración con Backend
+- **Atomic Design**: componentes organizados en `atoms`, `molecules`, `organisms`, `templates` y `pages`.
+- **Capa de servicios (`src/services`)**: comunicación con la API REST mediante Axios (`api.js`, `authService.js`, `servicioService.js`, `citaService.js`, `usuarioService.js` y `errores.js`).
+- **Estado global (`src/context`)**: `AuthContext`, `ServiciosContext`, `CitasContext` y `PacientesContext`, sincronizados con los endpoints de la API.
+- **Edición de usuarios**: el frontend consume `PATCH /auth/me` (el usuario edita su propio perfil) y `PATCH /usuarios/:id` (el administrador edita a cualquier usuario), ambos con `{ nombre, email }`. El backend debe exponer estos endpoints y responder 409 con un `mensaje` si el correo ya está registrado; el formulario muestra ese mensaje tal cual. `AuthContext` expone `actualizarSesion` para refrescar el usuario en memoria tras guardar.
+- **Control de acceso (`src/routes/RutaProtegida.jsx`)**: protección de rutas según autenticación y rol del usuario (`dueno_mascota`, `recepcionista`, `administrador`).
+
+## Estructura del proyecto
+```text
+src/
+├── components/
+│   ├── atoms/        Boton, CampoTexto, AreaTexto, Casilla, Selector, Icono, EtiquetaEspecie, EtiquetaEstadoCita, EtiquetaEstadoVacuna, Alerta, Cargando
+│   ├── molecules/    CampoFormulario, SelectorFechaHora, BuscadorServicios, BuscadorPacientes, TarjetaServicio, FilaCita, FilaTablaCita,
+│   │                 FilaPaciente, FilaVacuna, DatosPaciente, AlertaVacunas
+│   ├── organisms/    Navbar, Footer, FormularioLogin, FormularioRegistro, FormularioServicio, FormularioSolicitudCita, FormularioAtencion,
+│   │                 FormularioUsuario, FormularioEditarUsuario, ListaServicios, ListaMisCitas, TablaCitas, TablaUsuarios, TablaPacientes, TablaVacunas, HistorialAtenciones, MapaUbicacion
+│   └── templates/    PlantillaPublica, PlantillaAdmin
+├── context/          AuthContext, ServiciosContext, CitasContext, PacientesContext
+├── dto/              AuthDto, UsuarioDto
+├── hooks/            useAuth, useServicios, useCitas, usePacientes, useTituloPagina
+├── pages/            páginas de la aplicación (y pruebas *.test.jsx)
+├── routes/           RutaProtegida
+├── services/         api, authService, servicioService, citaService, usuarioService, errores
+├── testUtils/        renderEnRuta
+└── utils/            horario, precios, formato, validaciones, validacionesCita, codigos, vacunas, pacientes, sesion
 ```
-
-### Reglas e integridad de datos
-- **Unicidad:** `usuarios.email`, `categorias.nombre` y `servicios.codigo` (correlativo automático `SRV-XXX`) tienen restricción `UNIQUE`.
-- **Integridad referencial:** las claves foráneas usan `ON DELETE RESTRICT` para impedir eliminar categorías con servicios asociados o servicios/usuarios con historial de citas.
-- **Borrado lógico:** los usuarios no se eliminan físicamente; se desactivan mediante `activo = false`.
-- **Conflictos horarios:** el sistema valida disponibilidad antes de confirmar o agendar bloques horarios, retornando HTTP `409 Conflict` si el horario ya está ocupado.
-
-## Diagramas de Secuencia
-
-### 1. Autenticación y emisión de JWT
-
-```mermaid
-sequenceDiagram
-    actor Usuario
-    participant Frontend as React (Vite)
-    participant API as Express API
-    participant DB as PostgreSQL (RDS)
-
-    Usuario->>Frontend: Ingresa email y contraseña
-    Frontend->>API: POST /api/v1/auth/login
-    API->>DB: SELECT * FROM usuarios WHERE email = $1
-    DB-->>API: Registro de usuario (password_hash, activo, rol)
-    API->>API: Verifica bcrypt.compare() y estado activo
-    API-->>Frontend: 200 OK { accessToken }
-    Frontend->>API: GET /api/v1/auth/me (Bearer Token)
-    API-->>Frontend: 200 OK { id, nombre, email, telefono, rol }
-```
-
-### 2. Solicitud y confirmación de cita
-
-```mermaid
-sequenceDiagram
-    actor Dueno as Dueño Mascota
-    actor Recepcion as Recepcionista / Admin
-    participant API as Express API
-    participant DB as PostgreSQL (RDS)
-
-    Dueno->>API: POST /api/v1/citas (Bearer Token)
-    API->>DB: Verifica disponibilidad y calcula precio_final
-    DB-->>API: Inserta cita con estado "Pendiente"
-    API-->>Dueno: 201 Created { cita }
-
-    Recepcion->>API: PATCH /api/v1/citas/:id/estado { estado: "Confirmada" }
-    API->>DB: Verifica conflicto horario en fecha y hora
-    alt Horario disponible
-        DB-->>API: UPDATE citas SET estado = 'Confirmada'
-        API-->>Recepcion: 200 OK { cita actualizada }
-    else Bloque ocupado
-        API-->>Recepcion: 409 Conflict { mensaje }
-    end
-```
-
-## Endpoints de la API (`/api/v1`)
-
-### Sistema y Autenticación
-| Método | Endpoint | Acceso | Descripción |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Público | Verifica estado del servidor y conexión a PostgreSQL. |
-| `POST` | `/auth/register` | Público | Registra un nuevo usuario con rol `dueno_mascota`. |
-| `POST` | `/auth/login` | Público | Autentica credenciales y retorna token JWT. |
-| `GET` | `/auth/me` | Autenticado | Retorna el perfil del usuario en sesión. |
-| `PATCH` | `/auth/me` | Autenticado | Actualiza nombre, correo o teléfono del usuario en sesión. |
-
-### Categorías y Servicios
-| Método | Endpoint | Acceso | Descripción |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/categorias` | Público | Lista categorías activas y conteo de servicios asociados. |
-| `POST` | `/categorias` | `administrador` | Crea una nueva categoría de servicios. |
-| `PUT` | `/categorias/:id` | `administrador` | Actualiza nombre o descripción de una categoría. |
-| `DELETE` | `/categorias/:id` | `administrador` | Elimina una categoría (retorna `409` si tiene servicios asociados). |
-| `GET` | `/servicios` | Público | Lista el catálogo completo de servicios con su categoría. |
-| `GET` | `/servicios/:id` | Público | Obtiene el detalle de un servicio por ID o código. |
-| `POST` | `/servicios` | `administrador` | Crea un servicio asociado a `categoria_id` y genera su código. |
-| `PUT` | `/servicios/:id` | `administrador` | Modifica los datos de un servicio existente. |
-| `DELETE` | `/servicios/:id` | `administrador` | Elimina un servicio del catálogo. |
-
-### Citas, Atenciones y Vacunas
-| Método | Endpoint | Acceso | Descripción |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/citas` | Autenticado | Lista citas propias (`dueno_mascota`) o todas (`personal`). |
-| `GET` | `/citas/ocupadas` | Público | Lista bloques de fecha y hora ya reservados. |
-| `POST` | `/citas` | `dueno_mascota` | Solicita una nueva cita en estado `Pendiente`. |
-| `PATCH` | `/citas/:id/estado` | `recepcionista`, `administrador` | Cambia estado (`Confirmada`, `Propuesta`, `Completada`, `Cancelada`). |
-| `GET` | `/atenciones` | Autenticado | Lista historial de atenciones clínicas. |
-| `POST` | `/atenciones` | `recepcionista`, `administrador` | Registra diagnóstico y tratamiento de una atención. |
-| `GET` | `/vacunas` | Autenticado | Lista vacunas y estado de vigencia (*Al día*, *Próxima a vencer*, *Vencida*). |
-| `POST` | `/vacunas` | `recepcionista`, `administrador` | Registra una nueva dosis aplicada a una mascota. |
-
-### Usuarios, Panel y Reportes
-| Método | Endpoint | Acceso | Descripción |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/usuarios` | `administrador` | Lista todos los usuarios registrados. |
-| `POST` | `/usuarios` | `administrador` | Crea un usuario asignando su rol. |
-| `PATCH` | `/usuarios/:id` | `administrador` | Edita datos de un usuario específico. |
-| `PATCH` | `/usuarios/:id/rol` | `administrador` | Cambia el rol de un usuario. |
-| `PATCH` | `/usuarios/:id/estado` | `administrador` | Activa o desactiva una cuenta (`activo`). |
-| `GET` | `/usuarios/:id/citas` | `recepcionista`, `administrador` | Obtiene historial de citas y resumen por estado de un usuario. |
-| `GET` | `/panel/resumen` | `recepcionista`, `administrador` | Indicadores generales de citas, ingresos y pacientes. |
-| `GET` | `/panel/items-criticos` | `recepcionista`, `administrador` | Alertas de citas pendientes y vacunas próximas a vencer o vencidas. |
 
 ## Configuración y ejecución local
-
-1. Clonar el repositorio e instalar dependencias:
+1. Instalar dependencias:
    ```bash
-   git clone [https://github.com/Matiasytorres/backend_vet_san_marcos.git](https://github.com/Matiasytorres/backend_vet_san_marcos.git)
-   cd backend_vet_san_marcos
    npm install
    ```
-2. Crear el archivo `.env` en la raíz del proyecto:
+2. Configurar la variable de entorno creando un archivo `.env` en la raíz del proyecto:
    ```env
-   PORT=3000
-   DB_HOST=localhost
-   DB_PORT=5432
-   DB_NAME=vet_san_marcos
-   DB_USER=postgres
-   DB_PASSWORD=tu_password
-   JWT_SECRET=clave_secreta_segura_de_al_menos_32_caracteres
-   CORS_ORIGIN=http://localhost:5173
+   VITE_API_URL=[http://3.229.45.167:3000/api/v1](http://3.229.45.167:3000/api/v1)
    ```
-3. Ejecutar el script de base de datos y levantar el servidor:
+3. Levantar el servidor de desarrollo:
    ```bash
-   npm start
+   npm run dev
    ```
+
+## Pruebas
+Se utiliza Vitest con Testing Library (`jsdom`).
+
+```bash
+npm run test:run   # ejecuta todas las pruebas una vez
+npm test           # modo watch
+npm run test:cov   # pruebas + reporte de cobertura (carpeta coverage/)
+```
+
+Qué cubren:
+- **Utilidades**: horario, precios, formato, validaciones y validaciones de cita.
+- **Componentes**: EtiquetaEspecie, TarjetaServicio y FormularioLogin.
+- **Páginas**: Login, Servicios, SolicitarCita, AdminCitas, AdminServicios y MiPerfil (datos iniciales, validaciones, guardado exitoso y error de correo duplicado).
+
+## Aportes por integrante
+Según los commits del repositorio hasta el 29-11-2026 (77 en total).
+
+| Integrante | Commits | Aportes principales |
+|---|---|---|
+| Ítalo Carmona | 23 | Estructura inicial, Navbar, plantilla pública, rutas y router, autenticación y sesión JWT, rutas protegidas por rol, gestión de usuarios, contextos, Mis citas, mapa con Leaflet, alertas de vacunación y vista del veterinario |
+| Matías Yañez | 18 | Átomos de etiquetas, FilaCita, página de Servicios, flujo de Solicitar cita y Cita confirmada, Categorías y Detalle de servicio, configuración de Vitest, pruebas de utilidades, integración con API REST para servicios y citas |
+| Camilo Peña | 36 | Utilidades (horario, validaciones, precios, formato), catálogo de servicios desde el Excel, ListaServicios, Selector, Icono y SelectorFechaHora, registro, vista de administración, estilos, pruebas de páginas, edición de usuarios (Mi perfil y edición desde administración), corrección de errores y README |
+
+## Bitácora de cambios
+Registro de los 77 commits del repositorio hasta el 29-11-2026, ordenado por fecha (formato dd-mm-aaaa).
+Las fechas pueden diferir en un día de las que muestra GitHub, según la zona horaria.
+Los commits de las cuentas `Camilo` y `archivohtml` corresponden a Camilo Peña.
+
+### 21-09-2026 (1 commit)
+- `1842d1a` **Ítalo Carmona**: Inicialización proyecto veterinaria San Carlos
+
+### 22-09-2026 (3 commits)
+- `e9c7928` **Ítalo Carmona**: Creación de README. Implementación básica de estructura página de inicio de sesión con dos átomos
+- `1bd29f3` **Ítalo Carmona**: Corrección detalles de visualización README
+- `132d287` **Ítalo Carmona**: Corrección README with detailed project information
+
+### 05-10-2026 (13 commits)
+- `17499e3` **Ítalo Carmona**: Se cambió estructura de botón e InputTexto para seguir estructura recomendada
+- `2f6ef72` **Matías Yañez**: Atomos etiquetaestadocita y etiquetaespecie
+- `58c05d9` **Ítalo Carmona**: Se corrigieron problemas con las importaciones
+- `aef2ae1` **Camilo Peña**: feat(atoms): agrega Selector con props id, name y className
+- `e34cfde` **Camilo Peña**: feat(atoms): agrega Icono con className e ícono por defecto
+- `67cb4a9` **Camilo Peña**: feat(molecules): CampoFormulario acepta Selector con tipo select y className
+- `27e300b` **Ítalo Carmona**: Creación moleculas BuscadorServicios y TarjetaServicio
+- `cb37ec5` **Camilo Peña**: feat(atoms): Selector soporta opciones deshabilitadas
+- `3ecf5b5` **Camilo Peña**: feat(molecules): SelectorFechaHora bloquea horas ocupadas y muestra mensajes
+- `4d2926f` **Camilo Peña**: feat(pages): agrega página Solicitar cita
+- `cecb1fc` **Camilo Peña**: Revert "feat(pages): agrega página Solicitar cita"
+- `5fabfc4` **Ítalo Carmona**: Creación NavBar
+- `c8797ce` **Camilo Peña** (`archivohtml`): Merge branch 'main' into feature/footer-lista-utils
+
+### 06-10-2026 (11 commits)
+- `157153c` **Matías Yañez**: feat(molecules): agrega componente FilaCita para mostrar detalles de citas
+- `a6bb58d` **Camilo Peña** (`archivohtml`): feat: agrega utils (horario, validaciones, precios y formato)
+- `4e60612` **Camilo Peña** (`archivohtml`): feat: agrega catálogo de servicios desde el Excel
+- `c924a18` **Camilo Peña** (`archivohtml`): feat: agrega organismo Footer
+- `fa033bb` **Camilo Peña** (`archivohtml`): feat: agrega organismo ListaServicios con búsqueda y filtro por categoría
+- `21b8926` **Matías Yañez**: feat(organisms): agrega componente Footer con información de contacto y horario
+- `24925b2` **Ítalo Carmona**: Correcciones menores de dependencias, creación plantilla pública
+- `6e26f82` **Ítalo Carmona**: Creación de rutas y corrección del main para mostrar las páginas
+- `8ecb632` **Matías Yañez**: feat: agrega página de Servicios con búsqueda y filtrado
+- `a6010b3` **Ítalo Carmona**: Correcciones en código CampoTexto, ListaServicios e implementación de página Servicios mediante el navegador
+- `13d85a0` **Ítalo Carmona**: Implementación de estilos mediante App.css y correcciones menores a el estilo del footer
+
+### 13-10-2026 (6 commits)
+- `7bc9a14` **Ítalo Carmona**: navegación con router, validaciones, hook de título y login
+- `f12c5ef` **Camilo Peña**: feat: formulario de registro con validación y navegación al login
+- `714c690` **Matías Yañez**: feat: agrega componentes FormularioSolicitudCita y SolicitarCita
+- `230f2e3` **Matías Yañez**: feat: agrega componente CitaConfirmada para mostrar detalles de la cita solicitada
+- `549e1c7` **Matías Yañez**: feat: agrega rutas para SolicitarCita y CitaConfirmada en App.jsx; implementa navegación en Servicios
+- `de1285d` **Matías Yañez**: feat: actualiza navegación en TarjetaServicio para incluir código de servicio en la ruta de SolicitarCita
+
+### 15-10-2026 (18 commits)
+- `b16e7ad` **Camilo Peña**: feat(registro): agrega código de FormularioRegistro con validaciones
+- `077e50b` **Camilo Peña**: feat(registro): agrega página Registro con redirección a /login
+- `63e5f61` **Camilo Peña**: feat(admin): agrega PlantillaAdmin con navegación
+- `ef4697f` **Camilo Peña**: feat(admin): agrega FormularioServicio con validaciones
+- `3d5fc81` **Camilo Peña**: feat(admin): agrega TablaCitas con cambio de estado
+- `df7d58c` **Camilo Peña**: feat(admin): agrega página AdminServicios con CRUD
+- `84488e3` **Camilo Peña**: feat(admin): agrega página AdminCitas
+- `39dc66e` **Camilo Peña**: feat(admin): agrega rutas de registro y administración
+- `c7965cc` **Camilo Peña**: fix(citas): agrega validacionesCita que faltaba en el repo
+- `10e7c7d` **Camilo Peña**: feat(registro): agrega enlace al login desde Registro
+- `9f01121` **Camilo Peña**: feat(login): agrega enlace al registro desde Login
+- `0a7c561` **Camilo Peña**: feat(navbar): agrega enlace a la vista de administración
+- `bc1d53d` **Camilo Peña**: style(admin): agrega estilos de tablas y formularios globales en App.css
+- `02e45a4` **Camilo Peña**: style(forms): iguala el tamaño de los formularios a la tarjeta del login
+- `a9e4ebb` **Camilo Peña**: style(admin): usa Navbar y estilos de la veterinaria en PlantillaAdmin
+- `2814c39` **Camilo Peña**: style(admin): aplica estilos de la veterinaria a servicios y citas
+- `97d9f24` **Camilo Peña**: style: agrega estilos de admin, formularios y enlaces en App.css
+- `610d97d` **Camilo Peña**: style(registro): aplica el estilo de tarjeta del login al registro
+
+### 16-10-2026 (1 commit)
+- `b3cb34f` **Ítalo Carmona**: Implementación organismos TablaCitas, ListaMisCitas y FormularioRegistro y correcciones menores
+
+### 19-10-2026 (6 commits)
+- `ddecf05` **Matías Yañez**: Se agrego vite config, package.json y setupTests
+- `3810c72` **Matías Yañez**: test: agrega pruebas unitarias para EtiquetaEspecie, TarjetaServicio, horario y precios
+- `ae4c25c` **Matías Yañez**: feat: agrega páginas de Categorías y Detalle Servicio a la aplicación
+- `e8178b0` **Camilo Peña**: test: agrega pruebas de Login, SolicitarCita y AdminCitas
+- `288cd19` **Camilo Peña**: fix: elimina función duplicada en Servicios y agrega especie y duración a servicios iniciales de AdminServicios
+- `5eab87b` **Camilo Peña**: test: agrega pruebas de Servicios y AdminServicios; fix: datos iniciales de AdminServicios
+
+### 20-10-2026 (2 commits)
+- `7339ad2` **Ítalo Carmona**: Correcciones menores a la estructura del proyecto
+- `cb5cff2` **Ítalo Carmona**: Correcciones en lógica del código y limpieza de redundancias
+
+### 21-10-2026 (1 commit)
+- `e3fb97d` **Ítalo Carmona**: Contexto de citas y servicio. páginas MisCitas y detalle
+
+### 22-10-2026 (2 commits)
+- `7115dae` **Ítalo Carmona**: Agregación de mapa con Leaflet, alertas de vacunación y vista veterinario
+- `fe776b4` **Camilo Peña**: docs: actualiza README con funcionalidades, pruebas y bitácora de commits
+
+### 25-10-2026 (1 commit)
+- `246203c` **Ítalo Carmona**: Ingreso de coverage a .gitignore y corrección menor a vite.config.js
+
+### 26-10-2026 (2 commits)
+- `51fafb8` **Matías Yañez**: Update Readme
+- `98990ef` **Matías Yañez**: Revise README for project details and contributions
+
+### 16-11-2026 (1 commit)
+- `ea8f84f` **Ítalo Carmona**: Adición enlace a backend en README
+
+### 17-11-2026 (1 commit)
+- `3cb015a` **Ítalo Carmona**: Corrección de props a elementos con prop desestructurado
+
+### 20-11-2026 (2 commits)
+- `c602ed8` **Ítalo Carmona**: Sesión, login, registro y rutas por rol
+- `01e9819` **Ítalo Carmona**: Implementación gestión de usuarios, incluyendo dto, páginas y componentes para su visualización.
+
+### 21-11-2026 (5 commits)
+- `b1fe364` **Matías Yañez**: Actualizar la URL de la API en el archivo .env.example
+- `a644731` **Matías Yañez**: Agregar servicio para la gestión de servicios: listar, crear, actualizar y eliminar
+- `0342d19` **Matías Yañez**: Implementar gestión de citas: cargar, crear y cambiar estado de citas con manejo de errores y carga
+- `549f9d8` **Matías Yañez**: Implementar gestión de servicios: recargar, agregar, actualizar y eliminar servicios con manejo de errores y estado de carga
+- `61b08aa` **Matías Yañez**: Refactor gestión de citas y componentes relacionados: se agregan funciones para obtener información de citas, se mejora el manejo de estados y se optimizan los componentes para mostrar datos de manera más clara.
+
+### 29-11-2026 (1 commit)
+- `ba151bb` **Camilo Peña**: feat(usuarios): edición de nombre y correo (Mi perfil y admin)
+
+## Material complementario
+Carpeta de Drive con documentos del semestre (ERS, documento de integración, manual de usuario y otros):
+https://drive.google.com/drive/folders/1SsGsFhoXDgW7NzIUshiqj-TcnYFCs1jn?usp=sharing
