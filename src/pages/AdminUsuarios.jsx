@@ -15,6 +15,7 @@ import {
 import FormularioEditarUsuario from "../components/organisms/FormularioEditarUsuario";
 import { crearUsuarioRequestDto, editarUsuarioRequestDto } from "../dto/UsuarioDto";
 import { obtenerMensajeError } from "../services/errores";
+import { useNavigate } from "react-router-dom";
 
 export default function AdminUsuarios() {
   const { usuario: yo } = useAuth();
@@ -25,6 +26,7 @@ export default function AdminUsuarios() {
   const [errorAccion, setErrorAccion] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [editando, setEditando] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let activo = true;
@@ -134,6 +136,7 @@ export default function AdminUsuarios() {
             onCambiarRol={cambiarRol}
             onAlternarEstado={alternarEstado}
             onEditar={(u) => { setExito(""); setErrorAccion(""); setEditando(u); }}
+            onVerCitas={(u) => navigate(`/admin/usuarios/${u.id}/citas`)}
           />
         )}
       </section>
