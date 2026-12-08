@@ -18,8 +18,12 @@ import MisVacunas from "./pages/MisVacunas";
 import PanelVeterinario from "./pages/PanelVeterinario";
 import FichaPaciente from "./pages/FichaPaciente";
 import AdminServicios from "./pages/AdminServicios";
+import AdminCategorias from "./pages/AdminCategorias";
 import AdminCitas from "./pages/AdminCitas";
 import AdminUsuarios from "./pages/AdminUsuarios";
+import AdminUsuarioCitas from "./pages/AdminUsuarioCitas";
+// import AdminPanel from "./pages/AdminPanel";
+// import AdminReportes from "./pages/AdminReportes";
 import MiPerfil from "./pages/MiPerfil";
 
 const DUENIO = ["dueno_mascota"];
@@ -59,12 +63,16 @@ function App() {
                 <Route path="/mis-vacunas" element={protegida(DUENIO, <MisVacunas />)} />
 
                 {/* Recepcionista y administrador */}
+                {/* <Route path="/admin/panel" element={protegida(PERSONAL, <AdminPanel />)} /> */}
+                {/* <Route path="/admin/reportes" element={protegida(PERSONAL, <AdminReportes />)} /> */}
                 <Route path="/admin/citas" element={protegida(PERSONAL, <AdminCitas />)} />
+                <Route path="/admin/usuarios/:id/citas" element={protegida(PERSONAL, <AdminUsuarioCitas />)} />
                 <Route path="/veterinario" element={protegida(PERSONAL, <PanelVeterinario />)} />
                 <Route path="/veterinario/paciente/:id" element={protegida(PERSONAL, <FichaPaciente />)} />
 
                 {/* Solo administrador */}
                 <Route path="/admin/servicios" element={protegida(ADMIN, <AdminServicios />)} />
+                <Route path="/admin/categorias" element={protegida(ADMIN, <AdminCategorias />)} />
                 <Route path="/admin/usuarios" element={protegida(ADMIN, <AdminUsuarios />)} />
 
                 <Route path="*" element={<Navigate to="/" replace />} />

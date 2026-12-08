@@ -1,6 +1,7 @@
 export const ENLACES_PUBLICOS = [
   { texto: "Inicio", ruta: "/" },
   { texto: "Servicios", ruta: "/servicios" },
+  { texto: "Categorías", ruta: "/categorias" },
 ];
 
 export const ENLACES_POR_ROL = {
@@ -14,14 +15,19 @@ export const ENLACES_POR_ROL = {
   recepcionista: [
     { texto: "Inicio", ruta: "/" },
     { texto: "Servicios", ruta: "/servicios" },
+    // { texto: "Panel", ruta: "/admin/panel" },
     { texto: "Citas", ruta: "/admin/citas" },
+    // { texto: "Reportes", ruta: "/admin/reportes" },
     { texto: "Mi perfil", ruta: "/mi-perfil" },
   ],
   administrador: [
     { texto: "Inicio", ruta: "/" },
+    // { texto: "Panel", ruta: "/admin/panel" },
     { texto: "Servicios", ruta: "/admin/servicios" },
+    { texto: "Categorías", ruta: "/admin/categorias" },
     { texto: "Citas", ruta: "/admin/citas" },
     { texto: "Usuarios", ruta: "/admin/usuarios" },
+    // { texto: "Reportes", ruta: "/admin/reportes" },
     { texto: "Mi perfil", ruta: "/mi-perfil" },
   ],
 };
@@ -30,7 +36,6 @@ export function enlacesDeRol(rol) {
   return ENLACES_POR_ROL[rol] || ENLACES_PUBLICOS;
 }
 
-// Adónde va cada rol justo después de iniciar sesión
 export function rutaInicialDeRol(rol) {
   if (rol === "administrador") return "/admin/servicios";
   if (rol === "recepcionista") return "/admin/citas";
