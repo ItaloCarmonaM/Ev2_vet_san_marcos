@@ -14,6 +14,8 @@ function EtiquetaEstadoCita(props) {
         return 'danger';
       case 'completada':
         return 'info';
+      case 'propuesta':
+        return 'primary';
       default:
         return 'secondary';
     }

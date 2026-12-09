@@ -31,4 +31,25 @@ describe("validacionesCita", () => {
   it("errorDeHora acepta una hora libre", () => {
     expect(errorDeHora("2026-10-20", "10:30", [])).toBe("");
   });
+
+  describe("urgencia (SV002)", () => {
+    it("errorDeFecha acepta el domingo si es urgencia", () => {
+      expect(errorDeFecha("2026-10-25", { urgencia: true })).toBe("");
+    });
+
+    it("errorDeFecha sigue rechazando fechas pasadas en urgencia", () => {
+      expect(errorDeFecha("2026-10-12", { urgencia: true })).toBe("La fecha no puede ser anterior a hoy.");
+    });
+
+    it("errorDeHora acepta la madrugada y el domingo solo en urgencia", () => {
+      expect(errorDeHora("2026-10-25", "03:00", [], { urgencia: true })).toBe("");
+      expect(errorDeHora("2026-10-20", "03:00", [], { urgencia: true })).toBe("");
+      expect(errorDeHora("2026-10-20", "03:00", [])).toBe("Elige una hora válida.");
+    });
+
+    it("errorDeHora detecta una hora ocupada también en urgencia", () => {
+      const ocupadas = [{ fecha: "2026-10-25", hora: "03:00:00" }];
+      expect(errorDeHora("2026-10-25", "03:00", ocupadas, { urgencia: true })).toBe("Esa hora ya no está disponible.");
+    });
+  });
 });

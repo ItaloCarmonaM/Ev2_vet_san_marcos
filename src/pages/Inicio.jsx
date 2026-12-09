@@ -7,6 +7,7 @@ import Boton from "../components/atoms/Boton";
 import Icono from "../components/atoms/Icono";
 import { useServicios } from "../hooks/useServicios";
 import MapaUbicacion from "../components/organisms/MapaUbicacion";
+import DisponibilidadSemana from "../components/organisms/DisponibilidadSemana";
 
 const CODIGOS_DESTACADOS = ["SV001", "VA002", "EX004", "OT002"];
 
@@ -69,13 +70,11 @@ function Inicio() {
           <Row className="g-4">
             {destacados.map((s) => (
               <Col key={s.codigo} sm={6} lg={3}>
-
                 <TarjetaServicio
                   {...s}
-                    onSolicitar={(codigo) => navigate(`/solicitar-cita/${codigo}`)}
-                    onVerDetalle={(codigo) => navigate(`/servicio/${codigo}`)}
+                  onSolicitar={(codigo) => navigate(`/solicitar-cita/${codigo}`)}
+                  onVerDetalle={(codigo) => navigate(`/servicio/${codigo}`)}
                 />
-
               </Col>
             ))}
           </Row>
@@ -88,9 +87,17 @@ function Inicio() {
           </div>
         </Container>
       </section>
-      
-      {/* Ubicación */}
+
+      {/* Disponibilidad */}
       <section className="py-5">
+        <Container>
+          <h2 className="fw-bold text-center mb-4">Disponibilidad de los próximos días</h2>
+          <DisponibilidadSemana />
+        </Container>
+      </section>
+
+      {/* Ubicación */}
+      <section className="py-5 bg-light">
         <Container>
           <h2 className="fw-bold text-center mb-2">Nuestra ubicación</h2>
           <p className="text-center text-muted mb-4">

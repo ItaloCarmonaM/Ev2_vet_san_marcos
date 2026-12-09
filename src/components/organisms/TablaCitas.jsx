@@ -23,7 +23,12 @@ function TablaCitas(props) {
           </thead>
           <tbody>
             {citas.map((c) => (
-              <FilaTablaCita key={c.id} cita={c} onCambiarEstado={props.onCambiarEstado} />
+              <FilaTablaCita
+                key={c.id}
+                cita={c}
+                onCambiarEstado={props.onCambiarEstado}
+                onProponer={props.onProponer}
+              />
             ))}
           </tbody>
         </table>

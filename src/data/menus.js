@@ -2,6 +2,9 @@ export const ENLACES_PUBLICOS = [
   { texto: "Inicio", ruta: "/" },
   { texto: "Servicios", ruta: "/servicios" },
   { texto: "Categorías", ruta: "/categorias" },
+  { texto: "Nosotros", ruta: "/nosotros" },
+  { texto: "Contacto", ruta: "/contacto" },
+  { texto: "Blog", ruta: "/blog" },
 ];
 
 export const ENLACES_POR_ROL = {
@@ -10,6 +13,9 @@ export const ENLACES_POR_ROL = {
     { texto: "Servicios", ruta: "/servicios" },
     { texto: "Solicitar cita", ruta: "/solicitar-cita" },
     { texto: "Mis citas", ruta: "/mis-citas" },
+    { texto: "Nosotros", ruta: "/nosotros" },
+    { texto: "Contacto", ruta: "/contacto" },
+    { texto: "Blog", ruta: "/blog" },
     { texto: "Mi perfil", ruta: "/mi-perfil" },
   ],
   recepcionista: [
