@@ -11,7 +11,8 @@ function parsearFecha(texto) {
   return valida ? fecha : null;
 }
 
-export function errorDeFecha(fecha) {
+// urgencia: el servicio SV002 se atiende cualquier día, domingos incluidos
+export function errorDeFecha(fecha, { urgencia = false } = {}) {
   if (!fecha) return "";
 
   const elegida = parsearFecha(fecha);
@@ -21,15 +22,15 @@ export function errorDeFecha(fecha) {
   hoy.setHours(0, 0, 0, 0);
   if (elegida < hoy) return "La fecha no puede ser anterior a hoy.";
 
-  if (diaDeLaSemana(fecha) === 0) return "No atendemos los domingos.";
+  if (!urgencia && diaDeLaSemana(fecha) === 0) return "No atendemos los domingos.";
   return "";
 }
 
-export function errorDeHora(fecha, hora, ocupadas) {
+export function errorDeHora(fecha, hora, ocupadas, { urgencia = false } = {}) {
   if (!hora) return "";
-  if (!fecha || errorDeFecha(fecha)) return "";
+  if (!fecha || errorDeFecha(fecha, { urgencia })) return "";
 
-  const opcion = horasDelDia(fecha, ocupadas).find((h) => h.valor === hora);
+  const opcion = horasDelDia(fecha, ocupadas, { urgencia }).find((h) => h.valor === hora);
   if (!opcion) return "Elige una hora válida.";
   if (opcion.deshabilitada) return "Esa hora ya no está disponible.";
 

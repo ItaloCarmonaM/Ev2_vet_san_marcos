@@ -4,14 +4,15 @@ import { errorDeFecha, errorDeHora } from "../../utils/validacionesCita";
 
 function SelectorFechaHora(props) {
   const id = props.id || "cita";
-  const errorFecha = props.errorFecha || errorDeFecha(props.fecha);
-  const horas = errorFecha ? [] : horasDelDia(props.fecha, props.ocupadas);
+  const urgencia = Boolean(props.urgencia);
+  const errorFecha = props.errorFecha || errorDeFecha(props.fecha, { urgencia });
+  const horas = errorFecha ? [] : horasDelDia(props.fecha, props.ocupadas, { urgencia });
   const sinDisponibles = horas.every((h) => h.deshabilitada);
 
   // Si la hora elegida deja de estar disponible al cambiar la fecha, se limpia sola
   function manejarFecha(e) {
     props.onChangeFecha(e);
-    const nuevas = horasDelDia(e.target.value, props.ocupadas);
+    const nuevas = horasDelDia(e.target.value, props.ocupadas, { urgencia });
     if (props.hora && !nuevas.some((h) => h.valor === props.hora && !h.deshabilitada)) {
       props.onChangeHora({ target: { name: "hora", value: "" } });
     }
@@ -47,7 +48,7 @@ function SelectorFechaHora(props) {
           valor={props.hora}
           onChange={props.onChangeHora}
           requerido={props.requerido}
-          error={props.errorHora || errorDeHora(props.fecha, props.hora, props.ocupadas)}
+          error={props.errorHora || errorDeHora(props.fecha, props.hora, props.ocupadas, { urgencia })}
         />
       </div>
     </div>
