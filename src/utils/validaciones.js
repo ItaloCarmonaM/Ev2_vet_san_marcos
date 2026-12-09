@@ -40,4 +40,20 @@ export function validarPrecio(precio) {
   if (!(Number(precio) > 0)) return "Ingresa un precio mayor a 0";
   return "";
 }
+// Campo opcional con largo máximo (ej: motivo de la cita, máx. 300)
+export function validarLargoMaximo(valor, maximo, nombreCampo = "El texto") {
+  if (String(valor ?? "").length > maximo) {
+    return `${nombreCampo} no puede superar los ${maximo} caracteres`;
+  }
+  return "";
+}
 
+// Formulario de contacto: devuelve { nombre, correo, asunto, mensaje } con el error de cada campo ("" si está bien)
+export function validarContacto(datos) {
+  return {
+    nombre: campoObligatorio(datos.nombre, "El nombre"),
+    correo: validarEmail(datos.correo),
+    asunto: campoObligatorio(datos.asunto, "El asunto"),
+    mensaje: campoObligatorio(datos.mensaje, "El mensaje"),
+  };
+}

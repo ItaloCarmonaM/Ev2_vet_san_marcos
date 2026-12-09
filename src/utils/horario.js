@@ -10,6 +10,10 @@ export const HORARIO_ATENCION = {
   6: { apertura: 9, cierre: 14 },
 };
 
+// CAMBIO: la urgencia (SV002) se atiende cualquier día y a cualquier hora
+export const HORARIO_URGENCIA = { apertura: 0, cierre: 24 };
+export const CODIGO_URGENCIA = "SV002";
+
 const MINUTOS_DEL_BLOQUE = ["00", "30"]; // bloques cada 30 minutos
 
 function dosDigitos(n) {
@@ -43,10 +47,12 @@ export function estaOcupada(ocupadas, fecha, hora) {
 }
 
 // Bloques de hora disponibles para una fecha: [{ valor, texto, deshabilitada }]
-// Si la fecha es inválida (vacía o domingo) devuelve []. Si es hoy, quita las horas que ya pasaron.
-export function horasDelDia(fecha, ocupadas) {
+// Si la fecha es inválida (vacía o pasada) devuelve []. Si es domingo, devuelve [] salvo urgencia.
+// Si es hoy, quita las horas que ya pasaron.
+// CAMBIO: tercer parámetro { urgencia } para ofrecer los 48 bloques del día.
+export function horasDelDia(fecha, ocupadas, { urgencia = false } = {}) {
   if (!fecha) return [];
-  const horario = HORARIO_ATENCION[diaDeLaSemana(fecha)];
+  const horario = urgencia ? HORARIO_URGENCIA : HORARIO_ATENCION[diaDeLaSemana(fecha)];
   if (!horario || fecha < fechaHoy()) return [];
 
   const horas = [];
