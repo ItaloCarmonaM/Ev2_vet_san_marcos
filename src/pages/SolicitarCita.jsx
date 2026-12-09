@@ -48,7 +48,7 @@ function SolicitarCita() {
         hora: datos.hora,
         motivo: datos.motivo || "",
       });
-      navigate("/cita-confirmada", { state: { cita: nueva } });
+      navigate(`/cita/${nueva.id}`);
     } catch (e) {
       setError(obtenerMensajeError(e));
     }

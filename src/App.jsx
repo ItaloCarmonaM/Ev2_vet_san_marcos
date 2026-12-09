@@ -13,6 +13,11 @@ import Registro from "./pages/Registro";
 import SinPermiso from "./pages/SinPermiso";
 import SolicitarCita from "./pages/SolicitarCita";
 import CitaConfirmada from "./pages/CitaConfirmada";
+import DetalleCita from "./pages/DetalleCita";
+import Nosotros from "./pages/Nosotros";
+import Contacto from "./pages/Contacto";
+import Blog from "./pages/Blog";
+import DetalleBlog from "./pages/DetalleBlog";
 import MisCitas from "./pages/MisCitas";
 import MisVacunas from "./pages/MisVacunas";
 import PanelVeterinario from "./pages/PanelVeterinario";
@@ -48,12 +53,17 @@ function App() {
                 <Route path="/servicios" element={<Servicios />} />
                 <Route path="/categorias" element={<Categorias />} />
                 <Route path="/servicio/:codigo" element={<DetalleServicio />} />
+                <Route path="/nosotros" element={<Nosotros />} />
+                <Route path="/contacto" element={<Contacto />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:slug" element={<DetalleBlog />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/registro" element={<Registro />} />
                 <Route path="/sin-permiso" element={<SinPermiso />} />
 
                 {/* Cualquier usuario con sesión */}
                 <Route path="/mi-perfil" element={protegida(TODOS, <MiPerfil />)} />
+                <Route path="/cita/:id" element={protegida(TODOS, <DetalleCita />)} />
 
                 {/* Dueño de mascota */}
                 <Route path="/solicitar-cita" element={protegida(DUENIO, <SolicitarCita />)} />

@@ -20,7 +20,7 @@ function ListaMisCitas(props) {
   return (
     <div>
       {citas.map((c) => (
-        <FilaCita key={c.id} cita={c} onAccion={props.onVerDetalle} />
+        <FilaCita key={c.id} cita={c} onAccion={props.onVerDetalle} onResponder={props.onResponder} />
       ))}
     </div>
   );
