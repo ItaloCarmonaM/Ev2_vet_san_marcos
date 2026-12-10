@@ -1,8 +1,10 @@
 import EtiquetaEstadoVacuna from "../atoms/EtiquetaEstadoVacuna";
+import Boton from "../atoms/Boton";
 import { formatearFecha } from "../../utils/formato";
 
-// El estado (Al día, Próxima a vencer, Vencida o Reemplazada) lo calcula la API
 function FilaVacuna(props) {
+  const hayAcciones = Boolean(props.onEditar || props.onEliminar);
+
   return (
     <tr>
       <td className="fw-semibold">{props.vacuna.nombre}</td>
@@ -11,6 +13,28 @@ function FilaVacuna(props) {
       <td>
         <EtiquetaEstadoVacuna estado={props.vacuna.estado} />
       </td>
+      {hayAcciones && (
+        <td>
+          <div className="d-flex gap-2">
+            {props.onEditar && (
+              <Boton
+                texto="Editar"
+                variante="outline-secondary"
+                className="btn-sm"
+                onClick={() => props.onEditar(props.vacuna)}
+              />
+            )}
+            {props.onEliminar && (
+              <Boton
+                texto="Eliminar"
+                variante="outline-danger"
+                className="btn-sm"
+                onClick={() => props.onEliminar(props.vacuna)}
+              />
+            )}
+          </div>
+        </td>
+      )}
     </tr>
   );
 }

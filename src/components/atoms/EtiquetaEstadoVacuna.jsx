@@ -11,6 +11,8 @@ function EtiquetaEstadoVacuna(props) {
         return "warning";
       case "vencida":
         return "danger";
+      case "reemplazada":
+        return "secondary";        
       default:
         return "secondary";
     }

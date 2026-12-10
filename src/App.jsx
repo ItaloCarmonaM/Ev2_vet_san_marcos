@@ -67,7 +67,6 @@ function App() {
                 {/* Dueño de mascota */}
                 <Route path="/solicitar-cita" element={protegida(DUENIO, <SolicitarCita />)} />
                 <Route path="/solicitar-cita/:codigo" element={protegida(DUENIO, <SolicitarCita />)} />
-                <Route path="/cita-confirmada" element={protegida(DUENIO, <CitaConfirmada />)} />
                 <Route path="/mis-citas" element={protegida(DUENIO, <MisCitas />)} />
                 <Route path="/mis-vacunas" element={protegida(DUENIO, <MisVacunas />)} />
                 <Route path="/mis-mascotas" element={protegida(DUENIO, <MisMascotas />)} />

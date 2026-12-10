@@ -11,12 +11,15 @@ import Alerta from "../components/atoms/Alerta";
 import { listarMascotas, obtenerFicha } from "../services/mascotaService";
 import { useTituloPagina } from "../hooks/useTituloPagina";
 import { obtenerMensajeError } from "../services/errores";
+import AvisoAlertasVacunas from "../components/molecules/AvisoAlertasVacunas";
+import { listarAlertasVacunas } from "../services/fichaService";
 
 function MisVacunas() {
   const navigate = useNavigate();
   const [fichas, setFichas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [alertas, setAlertas] = useState(null);
   useTituloPagina("Mis vacunas");
 
   useEffect(() => {
@@ -24,8 +27,14 @@ function MisVacunas() {
     async function cargar() {
       try {
         const mascotas = await listarMascotas();
-        const datos = await Promise.all(mascotas.map((m) => obtenerFicha(m.id)));
-        if (activo) setFichas(datos);
+        const [datos, resumenAlertas] = await Promise.all([
+          Promise.all(mascotas.map((m) => obtenerFicha(m.id))),
+          Promise.resolve(listarAlertasVacunas()).catch(() => null),
+        ]);
+        if (activo) {
+          setFichas(datos);
+          setAlertas(resumenAlertas);
+        }
       } catch (e) {
         if (activo) setError(obtenerMensajeError(e));
       } finally {
@@ -43,7 +52,7 @@ function MisVacunas() {
           <h1 className="fw-bold text-primary">Historial de vacunación</h1>
           <p className="text-muted fs-5">Revisa qué vacunas están al día y cuáles están por vencer.</p>
         </header>
-
+        {!cargando && !error && <AvisoAlertasVacunas alertas={alertas} />}
         {cargando ? (
           <Cargando texto="Cargando las vacunas..." />
         ) : error ? (

@@ -28,7 +28,7 @@ function Footer() {
             <h6 className="text-white">Horario de Atención</h6>
             <ul className="list-unstyled small text-secondary mb-0">
               <li>Lunes a Viernes: 09:00 - 19:00 hrs</li>
-              <li>Sábados: 10:00 - 14:00 hrs</li>
+              <li>Sábados: 09:00 - 14:00 hrs</li>
               <li>Urgencias 24/7 (Sujeto a tarifa especial)</li>
             </ul>
           </Col>

@@ -1,9 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { screen, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import FichaPaciente from './FichaPaciente';
 import { renderEnRuta } from '../testUtils/renderEnRuta';
 import * as mascotaService from '../services/mascotaService';
+import * as fichaService from '../services/fichaService';
+import * as authService from '../services/authService';
 
 vi.mock('../services/mascotaService', () => ({
   listarMascotas: vi.fn(),
@@ -12,6 +14,23 @@ vi.mock('../services/mascotaService', () => ({
   actualizarMascota: vi.fn(),
   eliminarMascota: vi.fn(),
   obtenerFicha: vi.fn(),
+}));
+
+vi.mock('../services/fichaService', () => ({
+  crearAtencion: vi.fn(),
+  actualizarAtencion: vi.fn(),
+  eliminarAtencion: vi.fn(),
+  crearVacuna: vi.fn(),
+  actualizarVacuna: vi.fn(),
+  eliminarVacuna: vi.fn(),
+  listarAlertasVacunas: vi.fn(),
+}));
+
+vi.mock('../services/authService', () => ({
+  login: vi.fn(),
+  registrar: vi.fn(),
+  obtenerPerfil: vi.fn(),
+  actualizarMiPerfil: vi.fn(),
 }));
 
 const FICHA = {
@@ -41,10 +60,22 @@ const abrir = (id = '2') =>
     citas: [],
   });
 
+// Inicia sesión con el rol indicado antes de abrir la página
+function abrirComo(rol) {
+  sessionStorage.setItem('vet_token', 'token-falso');
+  authService.obtenerPerfil.mockResolvedValue({ id: 9, nombre: 'Personal', email: 'p@vet.cl', rol });
+  return abrir();
+}
+
+const filaDe = (texto) => screen.getByRole('cell', { name: texto }).closest('tr');
+
 beforeEach(() => {
+  sessionStorage.clear();
   vi.resetAllMocks();
   mascotaService.obtenerFicha.mockResolvedValue(FICHA);
 });
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('Página FichaPaciente', () => {
   it('carga la ficha desde la API con el id de la URL', async () => {
@@ -64,8 +95,8 @@ describe('Página FichaPaciente', () => {
 
   it('muestra el historial de atenciones con tratamiento y quién las registró', async () => {
     abrir();
-    const celda = await screen.findByRole('cell', { name: 'Otitis leve' });
-    const fila = within(celda.closest('tr'));
+    const fila = within(filaDe('Otitis leve'));
+    await screen.findByRole('cell', { name: 'Otitis leve' });
     expect(fila.getByText('01-12-2026')).toBeInTheDocument();
     expect(fila.getByText('Limpieza ótica diaria')).toBeInTheDocument();
     expect(fila.getByText('15-12-2026')).toBeInTheDocument();
@@ -103,5 +134,141 @@ describe('Página FichaPaciente', () => {
     await screen.findByRole('heading', { name: 'Ficha de Rocky' });
     await userEvent.click(screen.getByRole('button', { name: /volver a pacientes/i }));
     expect(screen.getByTestId('ruta')).toHaveTextContent('/veterinario');
+  });
+});
+
+describe('FichaPaciente: atenciones', () => {
+  it('registra una atención y recarga la ficha', async () => {
+    fichaService.crearAtencion.mockResolvedValue({ id: 2 });
+    abrir();
+    await screen.findByRole('heading', { name: 'Ficha de Rocky' });
+
+    await userEvent.type(screen.getByLabelText('Motivo de la consulta'), 'Cojera');
+    await userEvent.type(screen.getByLabelText('Diagnóstico'), 'Esguince leve');
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar atención' }));
+
+    expect(await screen.findByText('Atención registrada.')).toBeInTheDocument();
+    expect(fichaService.crearAtencion).toHaveBeenCalledWith(
+      '2',
+      expect.objectContaining({ motivo: 'Cojera', diagnostico: 'Esguince leve', proximo_control: null })
+    );
+    expect(mascotaService.obtenerFicha).toHaveBeenCalledTimes(2);
+  });
+
+  it('edita una atención existente con PUT', async () => {
+    fichaService.actualizarAtencion.mockResolvedValue({ id: 1 });
+    abrir();
+    await screen.findByRole('cell', { name: 'Otitis leve' });
+    await userEvent.click(within(filaDe('Otitis leve')).getByRole('button', { name: 'Editar' }));
+
+    expect(screen.getByRole('heading', { name: 'Editar atención' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Motivo de la consulta')).toHaveValue('Rascado de orejas');
+
+    const tratamiento = screen.getByLabelText('Tratamiento (opcional)');
+    await userEvent.clear(tratamiento);
+    await userEvent.type(tratamiento, 'Limpieza cada 2 días');
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(await screen.findByText('Atención actualizada.')).toBeInTheDocument();
+    expect(fichaService.actualizarAtencion).toHaveBeenCalledWith(
+      '2', 1, expect.objectContaining({ tratamiento: 'Limpieza cada 2 días' })
+    );
+    expect(screen.getByRole('heading', { name: 'Registrar atención' })).toBeInTheDocument();
+  });
+
+  it('muestra el mensaje de la API si no se pudo guardar', async () => {
+    fichaService.crearAtencion.mockRejectedValue({
+      response: { status: 400, data: { mensaje: 'Los datos enviados no son válidos.', detalles: [] } },
+    });
+    abrir();
+    await screen.findByRole('heading', { name: 'Ficha de Rocky' });
+    await userEvent.type(screen.getByLabelText('Motivo de la consulta'), 'Cojera');
+    await userEvent.type(screen.getByLabelText('Diagnóstico'), 'Esguince');
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar atención' }));
+
+    expect(await screen.findByText('Los datos enviados no son válidos.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Motivo de la consulta')).toHaveValue('Cojera');
+  });
+
+  it('el administrador puede eliminar una atención si confirma', async () => {
+    fichaService.eliminarAtencion.mockResolvedValue();
+    const confirmar = vi.spyOn(window, 'confirm');
+    abrirComo('administrador');
+    await screen.findByRole('cell', { name: 'Otitis leve' });
+    await screen.findAllByRole('button', { name: 'Eliminar' });
+
+    confirmar.mockReturnValueOnce(false);
+    await userEvent.click(within(filaDe('Otitis leve')).getByRole('button', { name: 'Eliminar' }));
+    expect(fichaService.eliminarAtencion).not.toHaveBeenCalled();
+
+    confirmar.mockReturnValueOnce(true);
+    await userEvent.click(within(filaDe('Otitis leve')).getByRole('button', { name: 'Eliminar' }));
+    expect(fichaService.eliminarAtencion).toHaveBeenCalledWith('2', 1);
+    expect(await screen.findByText('Atención eliminada.')).toBeInTheDocument();
+  });
+
+  it('la recepcionista puede editar pero no ve el botón Eliminar', async () => {
+    abrirComo('recepcionista');
+    await screen.findByRole('cell', { name: 'Otitis leve' });
+    expect(authService.obtenerPerfil).toHaveBeenCalled();
+
+    expect(within(filaDe('Otitis leve')).getByRole('button', { name: 'Editar' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Eliminar' })).not.toBeInTheDocument();
+  });
+});
+
+describe('FichaPaciente: vacunas', () => {
+  it('registra una vacuna con la próxima dosis vacía como null', async () => {
+    fichaService.crearVacuna.mockResolvedValue({ id: 3 });
+    abrir();
+    await screen.findByRole('heading', { name: 'Ficha de Rocky' });
+
+    await userEvent.type(screen.getByLabelText('Vacuna'), 'Bordetella');
+    fireEvent.change(screen.getByLabelText('Fecha de aplicación'), {
+      target: { name: 'fecha_aplicacion', value: '2020-05-01' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar vacuna' }));
+
+    expect(await screen.findByText('Vacuna registrada.')).toBeInTheDocument();
+    expect(fichaService.crearVacuna).toHaveBeenCalledWith('2', {
+      nombre: 'Bordetella',
+      fecha_aplicacion: '2020-05-01',
+      proxima_dosis: null,
+    });
+  });
+
+  it('edita una vacuna existente con PUT', async () => {
+    fichaService.actualizarVacuna.mockResolvedValue({ id: 1 });
+    abrir();
+    await screen.findByRole('cell', { name: 'Séxtuple canina' });
+    await userEvent.click(within(filaDe('Séxtuple canina')).getByRole('button', { name: 'Editar' }));
+
+    expect(screen.getByRole('heading', { name: 'Editar vacuna' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Vacuna')).toHaveValue('Séxtuple canina');
+
+    fireEvent.change(screen.getByLabelText('Próxima dosis (opcional)'), {
+      target: { name: 'proxima_dosis', value: '2027-09-20' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(await screen.findByText('Vacuna actualizada.')).toBeInTheDocument();
+    expect(fichaService.actualizarVacuna).toHaveBeenCalledWith('2', 1, {
+      nombre: 'Séxtuple canina',
+      fecha_aplicacion: '2025-09-20',
+      proxima_dosis: '2027-09-20',
+    });
+  });
+
+  it('el administrador puede eliminar una vacuna si confirma', async () => {
+    fichaService.eliminarVacuna.mockResolvedValue();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    abrirComo('administrador');
+    await screen.findByRole('cell', { name: 'Séxtuple canina' });
+    await screen.findAllByRole('button', { name: 'Eliminar' });
+
+    await userEvent.click(within(filaDe('Séxtuple canina')).getByRole('button', { name: 'Eliminar' }));
+
+    expect(fichaService.eliminarVacuna).toHaveBeenCalledWith('2', 1);
+    expect(await screen.findByText('Vacuna eliminada.')).toBeInTheDocument();
   });
 });
