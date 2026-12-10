@@ -16,8 +16,10 @@ function HistorialAtenciones(props) {
               <th scope="col">Fecha</th>
               <th scope="col">Motivo</th>
               <th scope="col">Diagnóstico</th>
+              <th scope="col">Tratamiento</th>
               <th scope="col">Medicamentos</th>
-              <th scope="col">Veterinario</th>
+              <th scope="col">Próximo control</th>
+              <th scope="col">Registrado por</th>
             </tr>
           </thead>
           <tbody>
@@ -26,8 +28,10 @@ function HistorialAtenciones(props) {
                 <td>{formatearFecha(a.fecha)}</td>
                 <td>{a.motivo}</td>
                 <td>{a.diagnostico}</td>
+                <td>{a.tratamiento || "—"}</td>
                 <td>{a.medicamentos || "—"}</td>
-                <td>{a.veterinario}</td>
+                <td>{a.proximo_control ? formatearFecha(a.proximo_control) : "—"}</td>
+                <td>{a.registrado_por ? a.registrado_por.nombre : "—"}</td>
               </tr>
             ))}
           </tbody>

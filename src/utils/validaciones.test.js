@@ -5,7 +5,10 @@ import {
   validarClave,
   validarTelefono,
   validarConfirmacion,
+  validarPeso,
+  validarFechaNoFutura
 } from "./validaciones";
+import { fechaHoy } from "./horario";
 
 describe("validarEmail", () => {
   it("pide el correo cuando está vacío", () => {
@@ -50,5 +53,37 @@ describe("campoObligatorio y validarConfirmacion", () => {
   it("detecta contraseñas que no coinciden", () => {
     expect(validarConfirmacion("123456", "654321")).toBe("Las contraseñas no coinciden");
     expect(validarConfirmacion("123456", "123456")).toBe("");
+  });
+});
+
+describe("validarPeso", () => {
+  it("el peso es opcional", () => {
+    expect(validarPeso("")).toBe("");
+    expect(validarPeso(undefined)).toBe("");
+  });
+
+  it("acepta punto o coma decimal", () => {
+    expect(validarPeso("12,5")).toBe("");
+    expect(validarPeso("12.5")).toBe("");
+  });
+
+  it("rechaza valores fuera de rango o que no son números", () => {
+    expect(validarPeso("0")).toBe("Ingresa un peso entre 0,1 y 200 kg");
+    expect(validarPeso("201")).toBe("Ingresa un peso entre 0,1 y 200 kg");
+    expect(validarPeso("abc")).toBe("Ingresa un peso entre 0,1 y 200 kg");
+  });
+});
+
+describe("validarFechaNoFutura", () => {
+  it("la fecha es opcional", () => {
+    expect(validarFechaNoFutura("")).toBe("");
+  });
+
+  it("acepta hoy y fechas pasadas, y rechaza las futuras", () => {
+    expect(validarFechaNoFutura("2020-01-01", "La fecha de nacimiento")).toBe("");
+    expect(validarFechaNoFutura(fechaHoy())).toBe("");
+    expect(validarFechaNoFutura("2999-01-01", "La fecha de nacimiento")).toBe(
+      "La fecha de nacimiento no puede ser futura"
+    );
   });
 });

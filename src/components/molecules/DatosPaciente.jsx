@@ -1,10 +1,15 @@
+import { edadDe } from "../../utils/pacientes";
+
+// Props: mascota (la que devuelve la ficha de la API)
 function DatosPaciente(props) {
+  const m = props.mascota;
+  const sinPeso = m.peso_kg === null || m.peso_kg === undefined;
   const datos = [
-    ["Dueño", props.paciente.duenio],
-    ["Especie", props.paciente.especie],
-    ["Raza", props.paciente.raza],
-    ["Edad", props.paciente.edad],
-    ["Peso", props.paciente.peso],
+    ["Dueño", m.duenio ? m.duenio.nombre : "—"],
+    ["Especie", m.especie],
+    ["Raza", m.raza || "No registrada"],
+    ["Edad", edadDe(m.fecha_nacimiento)],
+    ["Peso", sinPeso ? "No registrado" : `${m.peso_kg} kg`],
   ];
 
   return (

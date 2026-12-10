@@ -1,12 +1,10 @@
-import { estadoVacuna } from "../../utils/vacunas";
-
+// Props: nombre, vacunas (de la ficha) y resumen ({ vencidas, por_vencer }, que calcula la API)
 function AlertaVacunas(props) {
   const vacunas = props.vacunas ?? [];
   if (vacunas.length === 0) return null;
 
-  const estados = vacunas.map((v) => estadoVacuna(v.proxima));
-  const vencidas = estados.filter((e) => e === "Vencida").length;
-  const proximas = estados.filter((e) => e === "Próxima a vencer").length;
+  const vencidas = props.resumen?.vencidas ?? 0;
+  const proximas = props.resumen?.por_vencer ?? 0;
 
   let variante = "success";
   let texto = `${props.nombre} tiene todas sus vacunas al día.`;

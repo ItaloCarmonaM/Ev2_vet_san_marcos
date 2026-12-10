@@ -17,8 +17,7 @@ function TablaPacientes(props) {
               <th scope="col">Mascota</th>
               <th scope="col">Dueño</th>
               <th scope="col">Especie</th>
-              <th scope="col">Última visita</th>
-              <th scope="col">Motivo</th>
+              <th scope="col">Raza</th>
               <th scope="col">Ficha</th>
             </tr>
           </thead>

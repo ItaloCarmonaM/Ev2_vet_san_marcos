@@ -1,3 +1,4 @@
+import { fechaHoy } from "./horario";
 
 export function campoObligatorio(valor, nombreCampo = "Este campo") {
   if (!String(valor ?? "").trim()) return `${nombreCampo} es obligatorio`;
@@ -56,4 +57,22 @@ export function validarContacto(datos) {
     asunto: campoObligatorio(datos.asunto, "El asunto"),
     mensaje: campoObligatorio(datos.mensaje, "El mensaje"),
   };
+}
+
+// Peso opcional en kilos: vacío es válido; si viene, entre 0,1 y 200 (acepta coma o punto)
+export function validarPeso(peso) {
+  const texto = String(peso ?? "").trim().replace(",", ".");
+  if (texto === "") return "";
+  const numero = Number(texto);
+  if (!Number.isFinite(numero) || numero < 0.1 || numero > 200) {
+    return "Ingresa un peso entre 0,1 y 200 kg";
+  }
+  return "";
+}
+
+// Fecha opcional que no puede ser futura (nacimiento, aplicación de una vacuna, atención)
+export function validarFechaNoFutura(fecha, nombreCampo = "La fecha") {
+  if (!fecha) return "";
+  if (fecha > fechaHoy()) return `${nombreCampo} no puede ser futura`;
+  return "";
 }

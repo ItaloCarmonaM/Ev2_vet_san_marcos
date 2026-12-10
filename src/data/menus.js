@@ -13,6 +13,8 @@ export const ENLACES_POR_ROL = {
     { texto: "Servicios", ruta: "/servicios" },
     { texto: "Solicitar cita", ruta: "/solicitar-cita" },
     { texto: "Mis citas", ruta: "/mis-citas" },
+    { texto: "Mis mascotas", ruta: "/mis-mascotas" },
+    { texto: "Mis vacunas", ruta: "/mis-vacunas" },    
     { texto: "Nosotros", ruta: "/nosotros" },
     { texto: "Contacto", ruta: "/contacto" },
     { texto: "Blog", ruta: "/blog" },
@@ -25,6 +27,7 @@ export const ENLACES_POR_ROL = {
     { texto: "Citas", ruta: "/admin/citas" },
     // { texto: "Reportes", ruta: "/admin/reportes" },
     { texto: "Mi perfil", ruta: "/mi-perfil" },
+    { texto: "Pacientes", ruta: "/veterinario" },
   ],
   administrador: [
     { texto: "Inicio", ruta: "/" },
@@ -35,6 +38,7 @@ export const ENLACES_POR_ROL = {
     { texto: "Usuarios", ruta: "/admin/usuarios" },
     // { texto: "Reportes", ruta: "/admin/reportes" },
     { texto: "Mi perfil", ruta: "/mi-perfil" },
+    { texto: "Pacientes", ruta: "/veterinario" },
   ],
 };
 

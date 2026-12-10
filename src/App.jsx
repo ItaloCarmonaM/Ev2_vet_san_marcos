@@ -2,7 +2,6 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ServiciosProvider } from "./context/ServiciosContext";
 import { CitasProvider } from "./context/CitasContext";
-import { PacientesProvider } from "./context/PacientesContext";
 import RutaProtegida from "./routes/RutaProtegida";
 import Inicio from "./pages/Inicio";
 import Servicios from "./pages/Servicios";
@@ -27,6 +26,7 @@ import AdminCategorias from "./pages/AdminCategorias";
 import AdminCitas from "./pages/AdminCitas";
 import AdminUsuarios from "./pages/AdminUsuarios";
 import AdminUsuarioCitas from "./pages/AdminUsuarioCitas";
+import MisMascotas from "./pages/MisMascotas";
 // import AdminPanel from "./pages/AdminPanel";
 // import AdminReportes from "./pages/AdminReportes";
 import MiPerfil from "./pages/MiPerfil";
@@ -45,7 +45,6 @@ function App() {
     <AuthProvider>
       <ServiciosProvider>
         <CitasProvider>
-          <PacientesProvider>
             <BrowserRouter>
               <Routes>
                 {/* Públicas */}
@@ -71,6 +70,7 @@ function App() {
                 <Route path="/cita-confirmada" element={protegida(DUENIO, <CitaConfirmada />)} />
                 <Route path="/mis-citas" element={protegida(DUENIO, <MisCitas />)} />
                 <Route path="/mis-vacunas" element={protegida(DUENIO, <MisVacunas />)} />
+                <Route path="/mis-mascotas" element={protegida(DUENIO, <MisMascotas />)} />
 
                 {/* Recepcionista y administrador */}
                 {/* <Route path="/admin/panel" element={protegida(PERSONAL, <AdminPanel />)} /> */}
@@ -88,7 +88,6 @@ function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </BrowserRouter>
-          </PacientesProvider>
         </CitasProvider>
       </ServiciosProvider>
     </AuthProvider>
