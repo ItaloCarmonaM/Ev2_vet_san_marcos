@@ -1,10 +1,15 @@
 import { useState } from "react";
 import CampoFormulario from "../molecules/CampoFormulario";
 import Boton from "../atoms/Boton";
-import { campoObligatorio, validarEmail, validarClave } from "../../utils/validaciones";
+import {
+  campoObligatorio,
+  validarEmail,
+  validarClave,
+  validarTelefonoOpcional,
+} from "../../utils/validaciones";
 import { ROLES_OPCIONES } from "../../data/roles";
 
-const VACIO = { nombre: "", email: "", password: "", rol: "" };
+const VACIO = { nombre: "", email: "", telefono: "", password: "", rol: "" };
 
 function FormularioUsuario(props) {
   const [datos, setDatos] = useState(VACIO);
@@ -21,6 +26,7 @@ function FormularioUsuario(props) {
     const nuevos = {
       nombre: campoObligatorio(datos.nombre, "El nombre"),
       email: validarEmail(datos.email),
+      telefono: validarTelefonoOpcional(datos.telefono),
       password: validarClave(datos.password),
       rol: campoObligatorio(datos.rol, "El rol"),
     };
@@ -29,7 +35,6 @@ function FormularioUsuario(props) {
     const hayErrores = Object.values(nuevos).some((mensaje) => mensaje !== "");
     if (hayErrores || !props.onGuardar) return;
 
-    // El formulario se limpia solo si la página confirma que se guardó
     const guardado = await props.onGuardar(datos);
     if (guardado) setDatos(VACIO);
   }
@@ -47,12 +52,17 @@ function FormularioUsuario(props) {
             placeholder="ejemplo@ejemplo.com" valor={datos.email}
             onChange={manejarCambio} error={errores.email} />
         </div>
-        <div className="col-md-6">
+        <div className="col-md-4">
+          <CampoFormulario id="telefono" name="telefono" etiqueta="Teléfono (opcional)" tipo="tel"
+            placeholder="+56 9 1234 5678" valor={datos.telefono}
+            onChange={manejarCambio} error={errores.telefono} />
+        </div>
+        <div className="col-md-4">
           <CampoFormulario id="password" name="password" etiqueta="Contraseña" tipo="password"
             placeholder="Mínimo 6 caracteres" valor={datos.password}
             onChange={manejarCambio} error={errores.password} />
         </div>
-        <div className="col-md-6">
+        <div className="col-md-4">
           <CampoFormulario id="rol" name="rol" etiqueta="Rol" opciones={ROLES_OPCIONES}
             placeholder="Selecciona un rol" valor={datos.rol}
             onChange={manejarCambio} error={errores.rol} />

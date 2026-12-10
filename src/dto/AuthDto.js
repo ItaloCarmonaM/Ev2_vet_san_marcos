@@ -4,11 +4,15 @@ export function loginRequestDto(formulario) {
     password: formulario.password,
   };
 }
-// falta teléfono
+
 export function registroRequestDto(formulario) {
-  return {
+  const dto = {
     nombre: formulario.nombre.trim(),
     email: formulario.email.trim().toLowerCase(),
     password: formulario.clave,
   };
+  if (formulario.telefono?.trim()) {
+    dto.telefono = formulario.telefono.trim();
+  }
+  return dto;
 }

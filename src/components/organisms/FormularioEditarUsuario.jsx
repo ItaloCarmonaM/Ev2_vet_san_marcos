@@ -1,12 +1,19 @@
 import { useState } from "react";
 import CampoFormulario from "../molecules/CampoFormulario";
 import Boton from "../atoms/Boton";
-import { campoObligatorio, validarEmail } from "../../utils/validaciones";
-
+import {
+  campoObligatorio,
+  validarEmail,
+  validarTelefonoOpcional,
+} from "../../utils/validaciones";
 
 function FormularioEditarUsuario(props) {
-  const inicial = props.usuario || { nombre: "", email: "" };
-  const [datos, setDatos] = useState({ nombre: inicial.nombre, email: inicial.email });
+  const inicial = props.usuario || { nombre: "", email: "", telefono: "" };
+  const [datos, setDatos] = useState({
+    nombre: inicial.nombre || "",
+    email: inicial.email || "",
+    telefono: inicial.telefono || "",
+  });
   const [errores, setErrores] = useState({});
 
   function manejarCambio(e) {
@@ -20,6 +27,7 @@ function FormularioEditarUsuario(props) {
     const nuevos = {
       nombre: campoObligatorio(datos.nombre, "El nombre"),
       email: validarEmail(datos.email),
+      telefono: validarTelefonoOpcional(datos.telefono),
     };
     setErrores(nuevos);
 
@@ -32,13 +40,18 @@ function FormularioEditarUsuario(props) {
   return (
     <form onSubmit={handleSubmit} className="card p-4" noValidate>
       <div className="row">
-        <div className="col-md-6">
+        <div className="col-md-4">
           <CampoFormulario id="nombre" name="nombre" etiqueta="Nombre completo"
             valor={datos.nombre} onChange={manejarCambio} error={errores.nombre} />
         </div>
-        <div className="col-md-6">
+        <div className="col-md-4">
           <CampoFormulario id="email" name="email" etiqueta="Correo electrónico" tipo="email"
             valor={datos.email} onChange={manejarCambio} error={errores.email} />
+        </div>
+        <div className="col-md-4">
+          <CampoFormulario id="telefono" name="telefono" etiqueta="Teléfono" tipo="tel"
+            placeholder="+56 9 1234 5678"
+            valor={datos.telefono} onChange={manejarCambio} error={errores.telefono} />
         </div>
       </div>
 
@@ -58,4 +71,3 @@ function FormularioEditarUsuario(props) {
 }
 
 export default FormularioEditarUsuario;
-

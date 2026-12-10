@@ -36,6 +36,13 @@ export function validarTelefono(telefono) {
   return "";
 }
 
+// Teléfono opcional (perfil y administración de usuarios): vacío es válido
+export function validarTelefonoOpcional(telefono) {
+  const limpio = String(telefono ?? "").replace(/[\s-]/g, "");
+  if (!limpio) return "";
+  return validarTelefono(telefono);
+}
+
 export function validarPrecio(precio) {
   if (String(precio ?? "").trim() === "") return "El precio es obligatorio";
   if (!(Number(precio) > 0)) return "Ingresa un precio mayor a 0";
