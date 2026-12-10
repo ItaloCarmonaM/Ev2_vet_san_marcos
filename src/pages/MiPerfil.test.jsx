@@ -28,7 +28,7 @@ vi.mock('../services/citaService', () => ({
   listarOcupadas: vi.fn(),
 }));
 
-const perfil = { id: 1, nombre: 'Camilo Peña', email: 'camilo@correo.cl', rol: 'dueno_mascota' };
+const perfil = { id: 1, nombre: 'Camilo Peña', email: 'camilo@correo.cl', telefono: '', rol: 'dueno_mascota' };
 
 async function abrir() {
   sessionStorage.setItem('vet_token', 'token-falso');
@@ -50,30 +50,43 @@ describe('Página Mi perfil', () => {
     await abrir();
     expect(screen.getByLabelText(/nombre completo/i)).toHaveValue('Camilo Peña');
     expect(screen.getByLabelText(/correo/i)).toHaveValue('camilo@correo.cl');
+    expect(screen.getByLabelText(/teléfono/i)).toHaveValue('');
   });
 
-  it('valida nombre vacío y correo inválido sin llamar a la API', async () => {
+  it('valida nombre vacío, correo inválido y teléfono inválido sin llamar a la API', async () => {
     await abrir();
     await userEvent.clear(screen.getByLabelText(/nombre completo/i));
     await userEvent.clear(screen.getByLabelText(/correo/i));
     await userEvent.type(screen.getByLabelText(/correo/i), 'no-es-correo');
+    await userEvent.type(screen.getByLabelText(/teléfono/i), '123');
     await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
     expect(screen.getByText('El nombre es obligatorio')).toBeInTheDocument();
     expect(screen.getByText('Ingresa un correo válido')).toBeInTheDocument();
+    expect(screen.getByText(/celular chileno válido/i)).toBeInTheDocument();
     expect(authService.actualizarMiPerfil).not.toHaveBeenCalled();
   });
 
   it('guarda los cambios y muestra el mensaje de éxito', async () => {
     await abrir();
-    authService.actualizarMiPerfil.mockResolvedValue({ ...perfil, nombre: 'Camilo P.', email: 'nuevo@correo.cl' });
+    authService.actualizarMiPerfil.mockResolvedValue({
+      ...perfil,
+      nombre: 'Camilo P.',
+      email: 'nuevo@correo.cl',
+      telefono: '+56912345678',
+    });
     await userEvent.clear(screen.getByLabelText(/nombre completo/i));
     await userEvent.type(screen.getByLabelText(/nombre completo/i), 'Camilo P.');
     await userEvent.clear(screen.getByLabelText(/correo/i));
     await userEvent.type(screen.getByLabelText(/correo/i), 'NUEVO@correo.cl');
+    await userEvent.type(screen.getByLabelText(/teléfono/i), '+56 9 1234 5678');
     await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     await waitFor(() =>
-      expect(authService.actualizarMiPerfil).toHaveBeenCalledWith({ nombre: 'Camilo P.', email: 'nuevo@correo.cl' })
+      expect(authService.actualizarMiPerfil).toHaveBeenCalledWith({
+        nombre: 'Camilo P.',
+        email: 'nuevo@correo.cl',
+        telefono: '+56 9 1234 5678',
+      })
     );
     expect(await screen.findByText(/se actualizaron correctamente/i)).toBeInTheDocument();
   });
