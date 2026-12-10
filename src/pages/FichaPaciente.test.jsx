@@ -93,10 +93,10 @@ describe('Página FichaPaciente', () => {
     expect(screen.getByText(/\d+ años?/)).toBeInTheDocument();
   });
 
-  it('muestra el historial de atenciones con tratamiento y quién las registró', async () => {
+it('muestra el historial de atenciones con tratamiento y quién las registró', async () => {
     abrir();
-    const fila = within(filaDe('Otitis leve'));
     await screen.findByRole('cell', { name: 'Otitis leve' });
+    const fila = within(filaDe('Otitis leve'));
     expect(fila.getByText('01-12-2026')).toBeInTheDocument();
     expect(fila.getByText('Limpieza ótica diaria')).toBeInTheDocument();
     expect(fila.getByText('15-12-2026')).toBeInTheDocument();
