@@ -1,18 +1,17 @@
-ok hagamos el readme del backend entonces..
-
-actualmente está así:
-
 # Veterinaria San Marcos
 
-Proyecto del **Grupo 2**: plataforma web para la gestión integral de una clínica veterinaria, con frontend desarrollado en React e integrado con una API RESTful desplegada en AWS EC2.
+Aplicación web que sirve como sistema de gestión para la Veterinaria San Marcos. Está construida con React 19 y Vite, consume la API REST del backend y aplica control de acceso por rol (`dueno_mascota`, `recepcionista`, `administrador`).
 
 ## Enlaces del proyecto y despliegue
-- **Repositorio Frontend:** https://github.com/ItaloCarmonaM/Ev2_vet_san_marcos
 - **Repositorio Backend:** https://github.com/Matiasytorres/backend_vet_san_marcos
 - **Documentación API (Swagger):** http://3.229.45.167:3000/api/docs/
 - **Aplicación Frontend (AWS EC2):** http://54.81.168.243:5173
 - **API Base URL (AWS EC2):** `http://3.229.45.167:3000/api/v1`
 
+## Documentación y video
+- **Documentación del proyecto (carpeta de Google Drive):** https://drive.google.com/drive/folders/1k5q7opwckZ9eDBo_CjxmN0bnabXTGffB?usp=drive_link
+- **Video de presentación:** [FALTA]
+  
 ## Integrantes
 - Ítalo Carmona (it.carmona@duocuc.cl), cuenta de GitHub `ItaloCarmonaM`
 - Camilo Peña (ca.penag@duocuc.cl), cuentas de GitHub `lokiinsano` y `archivohtml`
@@ -23,37 +22,57 @@ Sistema web para una clínica veterinaria de mascotas domésticas que atiende pe
 Permite el registro e inicio de sesión mediante JWT, reserva de horas con validación de disponibilidad en tiempo real, y gestión diferenciada por roles (`dueno_mascota`, `recepcionista` y `administrador`).
 
 ## Tecnologías
-- React 19 + Vite
-- Axios (cliente HTTP con interceptores JWT y manejo centralizado de errores)
-- React Bootstrap / Bootstrap 5
-- React Router DOM 7 (navegación y rutas protegidas por rol)
-- Leaflet + OpenStreetMap (mapa de ubicación)
-- Vitest + Testing Library + jsdom (pruebas) y cobertura con `@vitest/coverage-v8`
-- oxlint (análisis estático)
+- **Framework y build:** React 19 + Vite
+- **Navegación:** React Router DOM 7 (rutas públicas y protegidas por rol)
+- **Interfaz:** React Bootstrap / Bootstrap 5 (responsive: 360, 768 y 1280 px)
+- **Arquitectura de componentes:** Atomic Design (atoms, molecules, organisms, templates, pages)
+- **Comunicación con la API:** Axios centralizado (`services/api.js` con interceptores) y DTO
+- **Estado:** Context API (`AuthContext`, `ServiciosContext`, `CitasContext`) y hooks personalizados
+- **Mapa:** Leaflet + OpenStreetMap
+- **Pruebas:** Vitest + Testing Library
+- **Calidad de código:** oxlint
+- **Infraestructura:** Despliegue en AWS EC2 (Ubuntu)
 
 ## Funcionalidades implementadas
 
 ### Sitio público y cliente (`dueno_mascota`)
-- **Inicio** (`/`): presentación de la veterinaria, cifras, servicios destacados y mapa con la ubicación de la clínica (Leaflet, Rancagua).
+- **Inicio** (`/`): presentación de la veterinaria, cifras, servicios destacados, disponibilidad de los próximos 7 días y mapa interactivo con la ubicación de la clínica (Leaflet, Rancagua) y botón «Cómo llegar» (pide la ubicación del navegador, dibuja la ruta, ofrece enlace a Google Maps y maneja el rechazo del permiso).
 - **Servicios** (`/servicios`): catálogo conectado a la base de datos con búsqueda por texto (sin distinguir mayúsculas ni tildes) y filtro por categoría.
 - **Categorías** (`/categorias`) y **Detalle de servicio** (`/servicio/:codigo`).
-- **Solicitar cita** (`/solicitar-cita` y `/solicitar-cita/:codigo`): formulario conectado a `/citas` y `/citas/ocupadas` con validaciones de horario y bloqueo automático de bloques ya reservados.
-- **Cita confirmada** (`/cita-confirmada`): resumen con fecha, hora, precio y estado, considerando recargo por atención de urgencia fuera de horario.
-- **Mis citas** (`/mis-citas`): listado de citas propias del cliente autenticado.
+- **Secciones informativas**: páginas de **Nosotros**, **Contacto** (con formulario validado) y **Blog** (con 2 entradas y su detalle).
+- **Mis mascotas**: creación, edición y eliminación de mascotas (nombre, especie, raza, nacimiento y peso).
+- **Solicitar cita** (`/solicitar-cita` y `/solicitar-cita/:codigo`): formulario conectado a `/citas` y `/citas/ocupadas` con selección de mascota, servicio, fecha, hora y motivo, validaciones de horario y bloqueo automático de bloques ya reservados.
+- **Cita confirmada y comprobante** (`/cita-confirmada` y `/cita/:id`): resumen y comprobante recuperable con fecha, hora, precio y estado, considerando recargo por atención de urgencia fuera de horario.
+- **Mis citas** (`/mis-citas`): listado de citas propias del cliente autenticado, con aceptación o rechazo de la propuesta de otro horario.
 - **Mis vacunas** (`/mis-vacunas`): historial de vacunación de las mascotas con alertas según estado (*Al día*, *Próxima a vencer* dentro de 30 días y *Vencida*).
-- **Login** (`/login`) y **Registro** (`/registro`): autenticación contra `/auth/login` y `/auth/register` con persistencia de sesión mediante token JWT.
+- **Login** (`/login`) y **Registro** (`/registro`): autenticación contra `/auth/login` y `/auth/register` (incluyendo teléfono) con inicio y cierre de sesión mediante token JWT, sesión conservada al recargar (`sessionStorage`) y aviso de sesión vencida.
+- **Urgencia (SV002)**: se atiende cualquier día y a cualquier hora, con aviso del recargo de $10.000 fuera del horario de atención.
 
-### Cuenta de usuario (todos los roles)
-- **Mi perfil** (`/mi-perfil`): cualquier usuario con sesión puede editar su nombre y correo (validados en el formulario). Al guardar se actualiza la sesión, por lo que el nombre del Navbar cambia al instante.
+### Cuenta de usuario y validaciones (todos los roles)
+- **Mi perfil** (`/mi-perfil`): cualquier usuario con sesión puede editar su nombre, correo y teléfono (validados en el formulario). Al guardar se actualiza la sesión, por lo que el nombre del Navbar cambia al instante.
+- **Validaciones y errores de API**: formularios validados en el cliente (`utils/validaciones`, `utils/validacionesCita`) y de nuevo en el servidor. Los errores `400`, `401`, `403`, `404` y `409` de la API se muestran en pantalla con el mensaje del servidor.
 
 ### Vista de personal (`recepcionista` y `administrador`)
-- **Administrar citas** (`/admin/citas`): listado general de citas y cambio de estado (`Pendiente` → `Confirmada` → `Completada`, o `Cancelada`) con validación de conflicto horario (HTTP 409).
-- **Panel del veterinario** (`/veterinario`): agenda de citas pendientes y confirmadas desde hoy, y buscador de pacientes por nombre o dueño.
-- **Ficha del paciente** (`/veterinario/paciente/:id`): datos del paciente, historial de atenciones, tabla de vacunas con alertas y formulario para registrar nuevas atenciones.
+- **Administrar citas** (`/admin/citas`): agenda general de citas con cambio de estado (`Pendiente` → `Confirmada` → `Completada`, o `Cancelada`), opción para proponer otro horario y validación de conflicto horario (HTTP 409).
+- **Panel del veterinario** (`/veterinario`): panel clínico con agenda de citas pendientes y confirmadas desde hoy, y buscador de pacientes por nombre o dueño.
+- **Ficha del paciente** (`/veterinario/paciente/:id`): datos del paciente, historial de atenciones y tabla de vacunas con alertas (permite crear y editar registros; eliminar solo el administrador).
+- **Panel operativo y reportes**: visualización de ítems críticos y reportes por período.
 
 ### Vista de administración (`administrador`)
-- **Administrar servicios** (`/admin/servicios`): CRUD completo conectado a `/servicios` con código correlativo generado en backend (`SRV-XXX`), validaciones y confirmación antes de eliminar.
-- **Administrar usuarios** (`/admin/usuarios`): creación de usuarios, listado desde `/usuarios`, edición de nombre y correo (botón *Editar* en cada fila), cambio de rol y activación/desactivación de cuentas.
+- **Administrar servicios y categorías** (`/admin/servicios`): CRUD completo de servicios y categorías conectado a `/servicios` con código correlativo generado en backend (`SRV-XXX`), validaciones y confirmación antes de eliminar.
+- **Administrar usuarios** (`/admin/usuarios`): creación de usuarios, listado desde `/usuarios`, edición de nombre y correo (botón *Editar* en cada fila), cambio de rol, activación/desactivación de cuentas e historial de citas por usuario.
+
+## Pantallas y rutas por rol
+
+| Rol | Rutas |
+| :--- | :--- |
+| **Público** | `/`, `/servicios`, `/categorias`, `/servicio/:codigo`, `/nosotros`, `/contacto`, `/blog`, `/blog/:slug`, `/login`, `/registro`, `/sin-permiso` |
+| **Cualquier usuario con sesión** | `/mi-perfil`, `/cita/:id` (comprobante) |
+| **dueno_mascota** | `/solicitar-cita`, `/solicitar-cita/:codigo`, `/mis-citas`, `/mis-mascotas`, `/mis-vacunas` |
+| **recepcionista y administrador** | `/admin/panel`, `/admin/reportes`, `/admin/citas`, `/admin/usuarios/:id/citas`, `/veterinario`, `/veterinario/paciente/:id` |
+| **administrador** | `/admin/servicios`, `/admin/categorias`, `/admin/usuarios` |
+
+Sin sesión, una ruta protegida redirige a `/login`; con sesión pero sin el rol necesario, redirige a `/sin-permiso`. El backend aplica las mismas restricciones en cada endpoint.
 
 ## Diagrama entidad-relación
 
@@ -86,23 +105,23 @@ Permite el registro e inicio de sesión mediante JWT, reserva de horas con valid
 - **Control de acceso (`src/routes/RutaProtegida.jsx`)**: protección de rutas según autenticación y rol del usuario (`dueno_mascota`, `recepcionista`, `administrador`).
 
 ## Estructura del proyecto
-```text
+```
 src/
 ├── components/
-│   ├── atoms/        Boton, CampoTexto, AreaTexto, Casilla, Selector, Icono, EtiquetaEspecie, EtiquetaEstadoCita, EtiquetaEstadoVacuna, Alerta, Cargando
-│   ├── molecules/    CampoFormulario, SelectorFechaHora, BuscadorServicios, BuscadorPacientes, TarjetaServicio, FilaCita, FilaTablaCita,
-│   │                 FilaPaciente, FilaVacuna, DatosPaciente, AlertaVacunas
-│   ├── organisms/    Navbar, Footer, FormularioLogin, FormularioRegistro, FormularioServicio, FormularioSolicitudCita, FormularioAtencion,
-│   │                 FormularioUsuario, FormularioEditarUsuario, ListaServicios, ListaMisCitas, TablaCitas, TablaUsuarios, TablaPacientes, TablaVacunas, HistorialAtenciones, MapaUbicacion
+│   ├── atoms/        Boton, CampoTexto, Selector, Alerta, Cargando, Etiquetas, Icono...
+│   ├── molecules/    CampoFormulario, SelectorFechaHora, FilaCita, FilaMascota, AlertaVacunas...
+│   ├── organisms/    Navbar, Footer, formularios, tablas, MapaUbicacion, DisponibilidadSemana...
 │   └── templates/    PlantillaPublica, PlantillaAdmin
-├── context/          AuthContext, ServiciosContext, CitasContext, PacientesContext
-├── dto/              AuthDto, UsuarioDto
-├── hooks/            useAuth, useServicios, useCitas, usePacientes, useTituloPagina
-├── pages/            páginas de la aplicación (y pruebas *.test.jsx)
+├── context/          AuthContext, ServiciosContext, CitasContext
+├── data/             blog, clinica, menus, roles, servicios (datos locales de apoyo)
+├── dto/              AuthDto, UsuarioDto, MascotaDto, FichaDto
+├── hooks/            useAuth, useServicios, useCitas, useTituloPagina
+├── pages/            una página por ruta (y su archivo .test.jsx)
 ├── routes/           RutaProtegida
-├── services/         api, authService, servicioService, citaService, usuarioService, errores
+├── services/         api, authService, usuarioService, servicioService, categoriaService,
+│                     citaService, mascotaService, fichaService, panelService, errores
 ├── testUtils/        renderEnRuta
-└── utils/            horario, precios, formato, validaciones, validacionesCita, codigos, vacunas, pacientes, sesion
+└── utils/            horario, validaciones, validacionesCita, precios, formato, pacientes, sesion
 ```
 
 ## Configuración y ejecución local
@@ -259,7 +278,3 @@ Los commits de las cuentas `Camilo` y `archivohtml` corresponden a Camilo Peña.
 
 ### 29-11-2026 (1 commit)
 - `ba151bb` **Camilo Peña**: feat(usuarios): edición de nombre y correo (Mi perfil y admin)
-
-## Material complementario
-Carpeta de Drive con documentos del semestre (ERS, documento de integración, manual de usuario y otros):
-https://drive.google.com/drive/folders/1SsGsFhoXDgW7NzIUshiqj-TcnYFCs1jn?usp=sharing
