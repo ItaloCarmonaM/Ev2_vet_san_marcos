@@ -4,7 +4,6 @@ Aplicación web que sirve como sistema de gestión para la Veterinaria San Marco
 
 ## Enlaces del proyecto y despliegue
 - **Repositorio Backend:** https://github.com/Matiasytorres/backend_vet_san_marcos
-- **Documentación API (Swagger):** http://3.229.45.167:3000/api/docs/
 - **Aplicación Frontend (AWS EC2):** http://54.81.168.243:5173
 - **API Base URL (AWS EC2):** `http://3.229.45.167:3000/api/v1`
 
@@ -42,7 +41,7 @@ Permite el registro e inicio de sesión mediante JWT, reserva de horas con valid
 - **Secciones informativas**: páginas de **Nosotros**, **Contacto** (con formulario validado) y **Blog** (con 2 entradas y su detalle).
 - **Mis mascotas**: creación, edición y eliminación de mascotas (nombre, especie, raza, nacimiento y peso).
 - **Solicitar cita** (`/solicitar-cita` y `/solicitar-cita/:codigo`): formulario conectado a `/citas` y `/citas/ocupadas` con selección de mascota, servicio, fecha, hora y motivo, validaciones de horario y bloqueo automático de bloques ya reservados.
-- **Cita confirmada y comprobante** (`/cita-confirmada` y `/cita/:id`): resumen y comprobante recuperable con fecha, hora, precio y estado, considerando recargo por atención de urgencia fuera de horario.
+- **Cita confirmada y comprobante** (`/cita/:id`): resumen y comprobante recuperable con fecha, hora, precio y estado, considerando recargo por atención de urgencia fuera de horario.
 - **Mis citas** (`/mis-citas`): listado de citas propias del cliente autenticado, con aceptación o rechazo de la propuesta de otro horario.
 - **Mis vacunas** (`/mis-vacunas`): historial de vacunación de las mascotas con alertas según estado (*Al día*, *Próxima a vencer* dentro de 30 días y *Vencida*).
 - **Login** (`/login`) y **Registro** (`/registro`): autenticación contra `/auth/login` y `/auth/register` (incluyendo teléfono) con inicio y cierre de sesión mediante token JWT, sesión conservada al recargar (`sessionStorage`) y aviso de sesión vencida.
@@ -100,7 +99,7 @@ Sin sesión, una ruta protegida redirige a `/login`; con sesión pero sin el rol
 ## Arquitectura e integración con Backend
 - **Atomic Design**: componentes organizados en `atoms`, `molecules`, `organisms`, `templates` y `pages`.
 - **Capa de servicios (`src/services`)**: comunicación con la API REST mediante Axios (`api.js`, `authService.js`, `servicioService.js`, `citaService.js`, `usuarioService.js` y `errores.js`).
-- **Estado global (`src/context`)**: `AuthContext`, `ServiciosContext`, `CitasContext` y `PacientesContext`, sincronizados con los endpoints de la API.
+- **Estado global (`src/context`)**: `AuthContext`, `ServiciosContext` y `CitasContext`, sincronizados con los endpoints de la API.
 - **Edición de usuarios**: el frontend consume `PATCH /auth/me` (el usuario edita su propio perfil) y `PATCH /usuarios/:id` (el administrador edita a cualquier usuario), ambos con `{ nombre, email }`. El backend debe exponer estos endpoints y responder 409 con un `mensaje` si el correo ya está registrado; el formulario muestra ese mensaje tal cual. `AuthContext` expone `actualizarSesion` para refrescar el usuario en memoria tras guardar.
 - **Control de acceso (`src/routes/RutaProtegida.jsx`)**: protección de rutas según autenticación y rol del usuario (`dueno_mascota`, `recepcionista`, `administrador`).
 
